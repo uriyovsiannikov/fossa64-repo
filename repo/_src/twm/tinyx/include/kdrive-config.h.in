@@ -1,0 +1,15 @@
+/* kdrive-config.h.in: not at all generated.                      -*- c -*-
+ */
+
+#ifndef _KDRIVE_CONFIG_H_
+#define _KDRIVE_CONFIG_H_
+
+#include <dix-config.h>
+
+/* Building kdrive server. */
+#undef KDRIVESERVER
+
+/* Verbose debugging output hilarity */
+#undef DEBUG
+
+#endif /* _KDRIVE_CONFIG_H_ */
