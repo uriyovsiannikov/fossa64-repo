@@ -80,6 +80,9 @@ def compile_core(tmp):
     logs.mkdir(exist_ok=True)
     for name, options in components.items():
         src = tmp / archives[name].removesuffix('.tar.bz2')
+        if name == 'tumbler':
+            subprocess.run(['patch', '--batch', '-p1', '-i', port / 'tumbler.patch'],
+                           cwd=src, check=True)
         obj = tmp / name
         obj.mkdir()
         print('XFCE: building', src.name, flush=True)

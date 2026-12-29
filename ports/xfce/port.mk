@@ -26,7 +26,7 @@ $(XFCE_SERVER): $(XFCE_DIR)/sysroot.ready $(XFCE_PORT)/xserver.sh \
 		$(XFCE_PORT)/xserver.patch $(XFCE_PORT)/fossa.c $(LIBC_ARCHIVE) $(SHARED_LIBC)
 	bash $(XFCE_PORT)/xserver.sh
 
-$(XFCE_DIR)/core.ready: $(XFCE_DIR)/sysroot.ready $(XFCE_PORT)/core.py $(LIBC_ARCHIVE) $(SHARED_LIBC)
+$(XFCE_DIR)/core.ready: $(XFCE_DIR)/sysroot.ready $(XFCE_PORT)/core.py $(XFCE_PORT)/tumbler.patch $(LIBC_ARCHIVE) $(SHARED_LIBC)
 	python3 $(XFCE_PORT)/core.py
 	touch "$@"
 
