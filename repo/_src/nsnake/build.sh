@@ -8,7 +8,7 @@ mkdir -p "$out" "$stage/usr/bin" "$stage/usr/share/licenses/nsnake"
 make -C "$root" src/build/nano/ncurses/lib/libncurses.a src/build/musl/sysroot/lib/libc.so.1
 cc=${CC:-gcc}
 cflags="-std=c11 -O2 -D_DEFAULT_SOURCE -ffreestanding -fno-builtin -fno-stack-protector -fPIC -m64 -mno-red-zone -nostdinc -I$root/src/include -I$root/src/build/musl/sysroot/include -I$root/src/build/nano/ncurses/include -isystem $($cc -print-file-name=include)"
-$cc $cflags -c "$root/src/tools/pkg/repo/_src/nsnake/opensillicon.c" -o "$out/nsnake.o"
+$cc $cflags -c "$root/src/tools/pkg/repo/_src/nsnake/fossa64.c" -o "$out/nsnake.o"
 $cc $dynamic_flags -pie \
 	"$root/src/build/musl/sysroot/lib/Scrt1.o" "$out/nsnake.o" -Wl,--start-group "$root/src/build/nano/ncurses/lib/libncurses.a" \
 	"$root/src/build/musl/sysroot/lib/libc.so.1" -Wl,--end-group -lgcc -o "$out/nsnake"
