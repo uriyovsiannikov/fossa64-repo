@@ -8,9 +8,9 @@ out="$root/src/build/hexedit"
 stage="$root/src/build/pkg/hexedit-stage"
 cc=${CC:-gcc}
 mkdir -p "$out" "$stage/usr/bin" "$stage/usr/share/licenses/hexedit" "$stage/usr/share/man/man1"
-cflags="-std=c99 -O2 -DNDEBUG -D_POSIX_C_SOURCE=200809L -DOPEN_SILLICON -ffreestanding -fno-builtin -fno-stack-protector -fPIC -m64 -mno-red-zone -nostdinc -I$root/src/include -I$root/src/build/musl/sysroot/include -I$root/src/user/thirdparty/musl/fossa64/overlay"
+cflags="-std=c99 -O2 -DNDEBUG -D_POSIX_C_SOURCE=200809L -DFOSSA64 -DOPEN_SILLICON -ffreestanding -fno-builtin -fno-stack-protector -fPIC -m64 -mno-red-zone -nostdinc -I$root/src/include -I$root/src/build/musl/sysroot/include -I$root/src/user/thirdparty/musl/fossa64/overlay"
 for file in hx editor charbuf util undo; do
-	$cc $cflags -DHX_VERSION='"1.0.0"' -DHX_GIT_HASH='"opensillicon"' \
+	$cc $cflags -DHX_VERSION='"1.0.0"' -DHX_GIT_HASH='"fossa64"' \
 		-isystem "$($cc -print-file-name=include)" -I"$src" -c "$src/$file.c" -o "$out/$file.o"
 done
 $cc $dynamic_flags -pie \
