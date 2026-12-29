@@ -66,13 +66,20 @@ for library in libwapcaplet libparserutils libhubbub libdom libcss libnsbmp libn
     if [ ! -f "$b/source/$library/Makefile" ]; then cp -a "$s/$library" "$b/source/"; fi
 done
 export PATH="$b/tools/bin:$PATH"
+# Git checkout timestamps can make a generated Makefile.in look stale.
+# The pinned release tarballs ship all the necessary Autotools output.
+release_make() {
+    label=$1
+    shift
+    build_component "$label" make ACLOCAL=true AUTOHEADER=true AUTOMAKE=true AUTOCONF=true "$@"
+}
 if [ ! -x "$b/tools/bin/gperf" ]; then
     mkdir -p "$b/gperf"
     cd "$b/gperf"
     build_component "HOST gperf configure" "$s/deps/gperf/configure" --prefix="$b/tools"
-    build_component "HOST gperf support" make -j8 -C lib
-    build_component "HOST gperf" make -j8 -C src
-    build_component "HOST gperf install" make -C src install
+    release_make "HOST gperf support" -j8 -C lib
+    release_make "HOST gperf" -j8 -C src
+    release_make "HOST gperf install" -C src install
 fi
 for item in xcb-util-0.4.1 xcb-util-image-0.4.1 xcb-util-wm-0.4.2 xcb-util-keysyms-0.4.1; do
     mkdir -p "$b/$item"
@@ -88,8 +95,8 @@ for item in xcb-util-0.4.1 xcb-util-image-0.4.1 xcb-util-wm-0.4.2 xcb-util-keysy
         xcb-util-wm-*) dirs="icccm ewmh" ;;
         xcb-util-keysyms-*) dirs=keysyms ;;
     esac
-    build_component "LIB $item" make -j8 SUBDIRS="$dirs"
-    build_component "LIB $item install" make SUBDIRS="$dirs" install
+    release_make "LIB $item" -j8 SUBDIRS="$dirs"
+    release_make "LIB $item install" SUBDIRS="$dirs" install
  done
 mkdir -p "$b/expat"
 # Expat's CMake probe cannot read the byte-order marker from LTO objects.
