@@ -1078,7 +1078,7 @@ static void dumpStderr(void) {
 static struct sigaction old_sig_handler[32];
 
 static void CRT_installSignalHandlers(void) {
-#ifndef OPENSILLICON
+#ifndef FOSSA64
    struct sigaction act;
    sigemptyset(&act.sa_mask);
    act.sa_flags = (int)SA_RESETHAND | SA_NODEFER;
@@ -1105,7 +1105,7 @@ static void CRT_installSignalHandlers(void) {
 }
 
 void CRT_resetSignalHandlers(void) {
-#ifndef OPENSILLICON
+#ifndef FOSSA64
    sigaction(SIGSEGV, &old_sig_handler[SIGSEGV], NULL);
    sigaction(SIGFPE, &old_sig_handler[SIGFPE], NULL);
    sigaction(SIGILL, &old_sig_handler[SIGILL], NULL);
@@ -1229,7 +1229,7 @@ void CRT_init(const Settings* settings, bool allowUnicode, bool retainScreenOnEx
 #define define_key(s_, k_) define_key((char*)s_, k_)
 IGNORE_WCASTQUAL_BEGIN
 #endif
-#ifdef OPENSILLICON
+#ifdef FOSSA64
       define_key("\033[A", KEY_UP);
       define_key("\033[B", KEY_DOWN);
       define_key("\033[C", KEY_RIGHT);

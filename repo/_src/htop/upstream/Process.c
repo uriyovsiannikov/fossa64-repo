@@ -18,7 +18,7 @@ in the source distribution for its full text.
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#ifndef OPENSILLICON
+#ifndef FOSSA64
 #include <sys/resource.h>
 #endif
 
@@ -908,7 +908,7 @@ void Process_init(Process* this, const Machine* host) {
 }
 
 static bool Process_setPriority(Process* this, int priority) {
-#ifdef OPENSILLICON
+#ifdef FOSSA64
    (void)this;
    (void)priority;
    return false;

@@ -16,7 +16,7 @@ in the source distribution for its full text.
 const char* program = PACKAGE;
 
 int main(int argc, char** argv) {
-#ifdef OPENSILLICON
+#ifdef FOSSA64
    if (getenv("TERM") == NULL && setenv("TERM", "xterm", 0) < 0)
       return 1;
 #endif

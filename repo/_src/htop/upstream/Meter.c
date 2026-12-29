@@ -493,7 +493,7 @@ int Meter_humanUnit(char* buffer, double value, size_t size) {
       // Fraction digits for mebibytes and above
       precision = value <= 99.9 ? (value <= 9.99 ? 2 : 1) : 0;
 
-#ifndef OPENSILLICON
+#ifndef FOSSA64
       // Round up if 'value' is in range (99.9, 100) or (9.99, 10)
       if (precision < 2) {
          double limit = precision == 1 ? 10.0 : 100.0;
@@ -504,7 +504,7 @@ int Meter_humanUnit(char* buffer, double value, size_t size) {
 #endif
    }
 
-#ifdef OPENSILLICON
+#ifdef FOSSA64
    if (isNaN(value))
       return xSnprintf(buffer, size, "N/A");
    if (!isfinite(value))

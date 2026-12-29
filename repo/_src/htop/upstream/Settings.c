@@ -152,7 +152,7 @@ static bool Settings_validateMeters(Settings* this) {
 }
 
 static void Settings_defaultMeters(Settings* this, const Machine* host) {
-#ifdef OPENSILLICON
+#ifdef FOSSA64
    unsigned int initialCpuCount = 1;
 #else
    unsigned int initialCpuCount = host->activeCPUs;
@@ -174,7 +174,7 @@ static void Settings_defaultMeters(Settings* this, const Machine* host) {
       this->hColumns[i].len = sizes[i];
    }
 
-#ifdef OPENSILLICON
+#ifdef FOSSA64
    this->hColumns[0].names[0] = xStrdup("Memory");
    this->hColumns[0].modes[0] = BAR_METERMODE;
    this->hColumns[0].len = 1;
@@ -1017,7 +1017,7 @@ Settings* Settings_new(const Machine* host, Hashtable* dynamicMeters, Hashtable*
    bool ok = Settings_read(this, this->filename, host, /*checkWritability*/true);
    if (!ok && legacyDotfile) {
       ok = Settings_read(this, legacyDotfile, host, this->writeConfig);
-#ifndef OPENSILLICON
+#ifndef FOSSA64
       if (ok && this->writeConfig) {
          // Transition to new location and delete old configuration file
          if (Settings_write(this, false) == 0) {
@@ -1032,7 +1032,7 @@ Settings* Settings_new(const Machine* host, Hashtable* dynamicMeters, Hashtable*
 
       ok = Settings_read(this, SYSCONFDIR "/htoprc", host, /*checkWritability*/false);
    }
-#ifdef OPENSILLICON
+#ifdef FOSSA64
    /* libc does not provide the rename required for atomic settings writes. */
    this->writeConfig = false;
 #endif

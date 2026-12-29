@@ -49,7 +49,7 @@ static void CheckItem_display(const Object* cast, RichString* out) {
    RichString_appendWide(out, CRT_colors[CHECK_TEXT], this->super.text);
 }
 
-#ifdef OPENSILLICON
+#ifdef FOSSA64
 static int NumberItem_formatDecimal(char* out, size_t size, int value, int precision) {
    unsigned int magnitude = value < 0 ? 0U - (unsigned int)value : (unsigned int)value;
    unsigned int scale = 1;
@@ -73,7 +73,7 @@ static void NumberItem_display(const Object* cast, RichString* out) {
       written = this->editLen;
       RichString_appendnAscii(out, CRT_colors[CHECK_MARK], this->editBuffer, written);
    } else if (this->scale < 0) {
-#ifdef OPENSILLICON
+#ifdef FOSSA64
       written = NumberItem_formatDecimal(buffer, sizeof(buffer), NumberItem_get(this), -this->scale);
 #else
       written = xSnprintf(buffer, sizeof(buffer), "%.*f", -this->scale, pow(10, this->scale) * NumberItem_get(this));
@@ -261,7 +261,7 @@ void NumberItem_startEditingFromValue(NumberItem* this) {
    int len;
    /* Format the initial edit buffer using scale for decimal display */
    if (this->scale < 0) {
-#ifdef OPENSILLICON
+#ifdef FOSSA64
       len = NumberItem_formatDecimal(tmp, sizeof(tmp), this->savedValue, -this->scale);
 #else
       len = xSnprintf(tmp, sizeof(tmp), "%.*f", -this->scale, pow(10, this->scale) * this->savedValue);
