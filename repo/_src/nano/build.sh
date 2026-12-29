@@ -10,12 +10,12 @@ mkdir -p "$out/app"
 cflags='-D_GNU_SOURCE -O2 -std=gnu11 -ffreestanding -fno-builtin -fno-stack-protector -fPIC -m64 -mno-red-zone'
 cppflags="-nostdinc -I$root/src/build/musl/sysroot/include -isystem $($cc -print-file-name=include)"
 cp "$port/config.h" "$out/app/config.h"
-printf '#define REVISION "9.3 (OpenSillicon)"\n' > "$out/app/revision.h"
+printf '#define REVISION "9.3 (Fossa64)"\n' > "$out/app/revision.h"
 for source in "$port"/src/*.c; do
 	name=$(basename "$source" .c)
 	extra=
 	if [ "$name" = nano ]; then extra=-Dmain=nano_main; fi
-	"$cc" $cflags $cppflags -U__linux__ -DOPEN_SILLICON -DHAVE_CONFIG_H $extra \
+	"$cc" $cflags $cppflags -U__linux__ -DFOSSA64 -DOPEN_SILLICON -DHAVE_CONFIG_H $extra \
 		-I"$out/app" -I"$out/ncurses/include" -c "$source" -o "$out/app/$name.o"
 done
 "$cc" $cflags $cppflags -c "$port/main.c" -o "$out/app/port_main.o"
