@@ -62,8 +62,8 @@ set -eu
 
 stage=$1
 
-# Build your program here, then install files under "$stage/usr" or
-# "$stage/opt". For example:
+# build your program here, then install files under "$stage/usr" or
+# "$stage/opt". for example:
 # mkdir -p "$stage/usr/bin"
 # install -m 755 path/to/program "$stage/usr/bin/program"
 
