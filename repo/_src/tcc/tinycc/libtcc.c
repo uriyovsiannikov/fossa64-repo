@@ -823,9 +823,6 @@ LIBTCCAPI TCCState *tcc_new(void)
 # ifdef CONFIG_TCC_FOSSA64
     tcc_define_symbol(s, "__Fossa64__", NULL);
     tcc_define_symbol(s, "FOSSA64", NULL);
-    /* Keep platform checks in source written for the original target working. */
-    tcc_define_symbol(s, "__OpenSillicon__", NULL);
-    tcc_define_symbol(s, "OPEN_SILLICON", NULL);
     tcc_define_symbol(s, "__NO_TLS", NULL);
     tcc_define_symbol(s, "__CHAR_BIT__", "8");
     tcc_define_symbol(s, "__SCHAR_MAX__", "127");
