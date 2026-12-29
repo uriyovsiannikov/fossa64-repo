@@ -31,8 +31,8 @@ fi
 
 # Autotools does not track compiler flags or resource prefix changes.
 # Invalidate its generated objects on a full build under the X11 lock.
-for dir in "$root"/src/build/x11/libX* "$root"/src/build/x11/libICE \
-    "$root"/src/build/x11/libSM "$root"/src/build/x11/libxcb; do
+for dir in "$root"/build/x11/libX* "$root"/build/x11/libICE \
+    "$root"/build/x11/libSM "$root"/build/x11/libxcb; do
     [ -d "$dir" ] || continue
     find "$dir" -type f \( -name '*.o' -o -name '*.lo' \) -delete
 done
