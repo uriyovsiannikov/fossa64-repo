@@ -135,9 +135,9 @@ int main(int argc, char* argv[]) {
 
 	file = argv[optind];
 
-	// Signal handler to react on screen resizing. OpenSillicon currently has no
+	// Signal handler to react on screen resizing. Fossa64 currently has no
 	// terminal-resize signal, so retain the editor's fixed initial dimensions.
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 	struct sigaction act;
 	memset(&act, 0, sizeof(struct sigaction));
 	act.sa_handler = handle_term_resize;
