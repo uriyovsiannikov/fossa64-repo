@@ -109,7 +109,7 @@
 #endif /* OPT_TOOLBAR */
 
 #include <pwd.h>
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 #include <pty.h>
 #endif
 #include <ctype.h>
@@ -2133,10 +2133,10 @@ my_utmp_id(char *device)
 }
 #endif /* USE_SYSV_UTMP */
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 /* This port returns EINTR for interrupted syscalls; SA_RESTART is not
  * implemented.  musl's signal() requests it, so install handlers directly. */
-static void (*opensillicon_signal(int signo, void (*handler)(int)))(int)
+static void (*fossa64_signal(int signo, void (*handler)(int)))(int)
 {
     struct sigaction action, previous;
 
@@ -2147,7 +2147,7 @@ static void (*opensillicon_signal(int signo, void (*handler)(int)))(int)
 	return SIG_ERR;
     return previous.sa_handler;
 }
-#define signal opensillicon_signal
+#define signal fossa64_signal
 #endif
 
 #ifdef USE_POSIX_SIGNALS
@@ -2164,7 +2164,7 @@ posix_signal(int signo, sigfunc func)
 
     act.sa_handler = func;
     sigemptyset(&act.sa_mask);
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     act.sa_flags = 0;
 #elif defined(SA_RESTART)
     act.sa_flags = SA_NOCLDSTOP | SA_RESTART;
@@ -3133,7 +3133,7 @@ main(int argc, char *argv[]ENVP_ARG)
     }
 }
 
-#if defined(OPEN_SILLICON) || defined(__osf__) || (defined(__linux__) && !defined(USE_USG_PTYS)) || defined(__DragonFly__) || defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) || defined(__APPLE__)
+#if defined(FOSSA64) || defined(__osf__) || (defined(__linux__) && !defined(USE_USG_PTYS)) || defined(__DragonFly__) || defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) || defined(__APPLE__)
 #define USE_OPENPTY 1
 static int opened_tty = -1;
 #endif
@@ -3153,13 +3153,13 @@ get_pty(int *pty, char *from GCC_UNUSED)
 
 #if defined(USE_OPENPTY)
     result = openpty(pty, &opened_tty,
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 	NULL,
 #else
 	ttydev,
 #endif
 	NULL, NULL);
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
     if (opened_tty >= 0) {
 	close(opened_tty);
 	opened_tty = -1;
@@ -3282,7 +3282,7 @@ set_pty_permissions(uid_t uid, unsigned gid, unsigned mode)
     endgrent();
 #endif /* USE_TTY_GROUP */
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 	(void)uid;
 	(void)gid;
 	(void)mode;
@@ -3339,7 +3339,7 @@ get_pty(int *pty, char *from)
  * a functional interface for allocating a pty.
  * Returns 0 if found a pty, 1 if fails.
  */
-#if defined(USE_PTY_SEARCH) && !defined(OPEN_SILLICON)
+#if defined(USE_PTY_SEARCH) && !defined(FOSSA64)
 static int
 pty_search(int *pty)
 {
@@ -4455,7 +4455,7 @@ spawnXTerm(XtermWidget xw, unsigned line_speed)
 	    SysError(ERROR_FORK);
 
 	if (screen->pid == 0) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 	    /* openpty returns an anonymous slave fd; inherit it across fork instead
 	     * of reopening a devpts path, which this kernel does not provide. */
 	    ttyfd = opened_tty;
@@ -4574,9 +4574,9 @@ spawnXTerm(XtermWidget xw, unsigned line_speed)
 #if defined(__QNX__) && !defined(__QNXNTO__)
 		qsetlogin(getlogin(), ttydev);
 #endif
-		/* The OpenSillicon PTY slave is anonymous and must stay open across
+		/* The Fossa64 PTY slave is anonymous and must stay open across
 		 * fork; there is no /dev/pts path to reopen. */
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 		if (ttyfd >= 0) {
 		    close_fd(ttyfd);
 		}
@@ -4662,7 +4662,7 @@ spawnXTerm(XtermWidget xw, unsigned line_speed)
 		}
 	    }
 #endif /* OPT_PTY_HANDSHAKE -- from near fork */
-#endif /* !OPEN_SILLICON */
+#endif /* !FOSSA64 */
 
 	    set_pty_permissions(screen->uid,
 				(unsigned) screen->gid,
@@ -5481,7 +5481,7 @@ spawnXTerm(XtermWidget xw, unsigned line_speed)
 	    exit(ERROR_EXEC);
 	}
 	/* end if in child after fork */
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 	if (opened_tty >= 0) {
 	    close(opened_tty);
 	    opened_tty = -1;
@@ -5779,7 +5779,7 @@ Exit(int n)
      */
     ttyFlush(screen->respond);
 
-#if defined(USE_PTY_SEARCH) && !defined(OPEN_SILLICON)
+#if defined(USE_PTY_SEARCH) && !defined(FOSSA64)
     if (am_slave < 0) {
 	TRACE_IDS;
 	/* restore ownership of tty and pty */

@@ -58,7 +58,7 @@
 
 #undef ERR			/* workaround for glibc 2.1.3 */
 
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 #ifdef HAVE_NCURSES_CURSES_H
 #include <ncurses/curses.h>
 #else
@@ -79,7 +79,7 @@
 #else
 int tgetent(char *, const char *);
 char *tgetstr(const char *, char **);
-#endif /* !OPEN_SILLICON */
+#endif /* !FOSSA64 */
 
 /*
  * Get rid of conflicting symbols from term.h
