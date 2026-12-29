@@ -2,12 +2,12 @@
 """Build the original XMMS 1.2.11 GUI and static WAV/MP3 plugins for libc."""
 from pathlib import Path
 import os,re,subprocess
-ROOT=Path(__file__).resolve().parents[7]
-SRC=ROOT/'src/tools/pkg/repo/_src/xmms'
-BUILD=ROOT/'src/build/xmms'
+ROOT=Path(os.environ['FOSSA64_REPO'])
+SRC=ROOT/'ports/xmms'
+BUILD=ROOT/'build/xmms'
 PREFIX=BUILD/'prefix'
 CC=SRC/'fossa64/cc'
-env=dict(os.environ,FOSSA64_ROOT=str(ROOT),CC=str(CC))
+env=dict(os.environ,CC=str(CC))
 for key,value in {'char':1,'short':2,'int':4,'long':8,'long_long':8,'void_p':8}.items():env['ac_cv_sizeof_'+key]=str(value)
 # x86-64 musl/GCC properties: configure must never execute target binaries.
 for key,value in {
@@ -55,8 +55,8 @@ p.write_text(s)
 make(glib,'libglib.la','install-exec-am','install-data-am')
 make(glib/'gmodule','libgmodule.la','install-exec-am','install-data-am')
 env.update(GLIB_CONFIG=str(PREFIX/'bin/glib-config'),GTK_CONFIG=str(PREFIX/'bin/gtk-config'),
- LIBS='-lX11 -lxcb -lXau',CPPFLAGS='-I'+str(ROOT/'src/build/x11/prefix/include'),LDFLAGS='-L'+str(ROOT/'src/build/x11/prefix/lib'))
-gtk=configure('gtk',SRC/'deps/gtk+-1.2.10',['--prefix='+str(PREFIX),'--disable-glibtest','--disable-nls','--disable-xim','--disable-shm','--with-x','--x-includes='+str(ROOT/'src/build/x11/prefix/include'),'--x-libraries='+str(ROOT/'src/build/x11/prefix/lib')])
+ LIBS='-lX11 -lxcb -lXau',CPPFLAGS='-I'+str(ROOT/'build/x11/prefix/include'),LDFLAGS='-L'+str(ROOT/'build/x11/prefix/lib'))
+gtk=configure('gtk',SRC/'deps/gtk+-1.2.10',['--prefix='+str(PREFIX),'--disable-glibtest','--disable-nls','--disable-xim','--disable-shm','--with-x','--x-includes='+str(ROOT/'build/x11/prefix/include'),'--x-libraries='+str(ROOT/'build/x11/prefix/lib')])
 make(gtk/'gdk','libgdk.la','install-exec-am','install-data-am')
 make(gtk/'gtk','libgtk.la','install-exec-am','install-data-am')
 make(gtk,'install-binSCRIPTS')
@@ -70,5 +70,5 @@ for name in ['libxmms','Input/wav','Input/mpg123']:
 makefile=(player/'xmms/Makefile').read_text().replace('\\\n',' ')
 objects=re.search(r'^am_xmms_OBJECTS = (.+)$',makefile,re.M)[1].replace('$(OBJEXT)','o').split()
 make(player/'xmms',*objects)
-run(['python3',SRC/'fossa64/link.py'],ROOT,'src/build/xmms/link.log')
+run(['python3',SRC/'fossa64/link.py'],ROOT,'build/xmms/link.log')
 print('Built '+str(BUILD/'xmms'))
