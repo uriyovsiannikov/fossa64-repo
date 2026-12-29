@@ -13,7 +13,7 @@ repo = port.parents[1]
 desktop = repo / 'build/xfce'
 
 
-def pack(tmp, output, packages, utilities, policies, install_test):
+def pack(tmp, output, package, utilities, policies, install_test):
     iso = tmp / 'iso'
     boot = iso / 'boot'
     efi = iso / 'EFI/BOOT'
@@ -25,13 +25,11 @@ def pack(tmp, output, packages, utilities, policies, install_test):
     if install_test:
         # Keep the stock console. Only the guest pkg client installs the desktop.
         (stage / 'opt').mkdir()
-        for package, filename in zip(packages, ('runtime.spkg', 'xfce.spkg')):
-            shutil.copyfile(package, stage / 'opt' / filename)
+        shutil.copyfile(package, stage / 'opt/xfce.spkg')
         service = Path('src/user/init/console.conf')
     else:
         # Include the package ownership records, preserving the base OS loader.
-        for package in packages:
-            subprocess.run([*client, 'add', package], check=True)
+        subprocess.run([*client, 'add', package], check=True)
         subprocess.run([*client, 'list', '-i'], check=True)
         service = port / 'console.conf'
     image = boot / 'root.img'
@@ -69,8 +67,7 @@ def pack(tmp, output, packages, utilities, policies, install_test):
                     '-J', '--efi-boot', 'boot/limine-uefi-cd.bin', '-efi-boot-part',
                     '--efi-boot-image', '--protective-msdos-label', iso, '-o', result], check=True)
     if not install_test:
-        for package in ('xfce', 'xfce-runtime'):
-            subprocess.run([*client, 'remove', package], check=True)
+        subprocess.run([*client, 'remove', 'xfce'], check=True)
         if any(file.is_file() for file in stage.rglob('*')):
             raise RuntimeError('uninstall left package files behind')
     result.replace(output)
@@ -80,9 +77,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--install-test', action='store_true')
     parser.add_argument('output', type=Path)
-    parser.add_argument('--packages', nargs=2, required=True)
+    parser.add_argument('--package', type=Path, required=True)
     parser.add_argument('--utilities', nargs='+', required=True)
     parser.add_argument('--policies', nargs='+', required=True)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(dir=desktop) as tmp:
-        pack(Path(tmp), args.output, args.packages, args.utilities, args.policies, args.install_test)
+        pack(Path(tmp), args.output, args.package, args.utilities, args.policies, args.install_test)

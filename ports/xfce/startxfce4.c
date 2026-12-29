@@ -174,7 +174,7 @@ desktop(void)
 		return 1;
 	}
 	if (access("/usr/lib/ld-fossa64.so.1", X_OK)) {
-		fputs("startxfce4: install the xfce-runtime package first\n", stderr);
+		fputs("startxfce4: missing desktop loader, reinstall xfce\n", stderr);
 		return 1;
 	}
 	if (chdir(home) || directory(".config") || directory(".cache") ||

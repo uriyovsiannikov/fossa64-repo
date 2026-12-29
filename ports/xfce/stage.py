@@ -60,7 +60,7 @@ class Stage:
         self.installed.add(name)
         target = self.copy(name, source)
         # The launcher uses the base loader so it can diagnose a missing
-        # runtime. All desktop clients use the packaged musl interpreter.
+        # loader. All desktop clients use the packaged musl interpreter.
         if name != 'usr/bin/startxfce4':
             retarget(target)
         target.chmod(0o755)
@@ -214,18 +214,6 @@ def main():
         stage.programs()
         stage.configure()
         stage.resources(tmp)
-        # Keep both archives within the native 64 MiB / 1024 file limits.
-        # Move the shared runtime and its largest icon theme as a unit.
-        runtime = tmp / 'stage/xfce-runtime'
-        for directory in ('usr/lib', 'usr/share/icons/Adwaita', 'usr/share/fonts',
-                          'usr/share/mime', 'usr/share/glib-2.0'):
-            dest = runtime / directory
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            (stage.tree / directory).rename(dest)
-        # Keep the application-specific binaries with their launchers.
-        (stage.tree / 'usr/lib').mkdir()
-        for directory in ('usr/lib/xfce4', 'usr/lib/tumbler-1'):
-            (runtime / directory).rename(stage.tree / directory)
         target = build / 'stage'
         if target.exists():
             target.rename(tmp / 'old')

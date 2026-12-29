@@ -6,7 +6,6 @@ XFCE_SERVER := $(XFCE_DIR)/Xfossa
 XFCE_CC := $(SYSROOT)/bin/musl-gcc
 XFCE_VERSION := 4.20.0
 XFCE_PACKAGE := $(ARCHIVES)/xfce-$(XFCE_VERSION).spkg
-XFCE_LIBS := $(ARCHIVES)/xfce-runtime-$(XFCE_VERSION).spkg
 
 .PHONY: xfce-deps xorg
 xfce-deps: $(XFCE_DIR)/sysroot.ready
@@ -54,15 +53,11 @@ $(XFCE_DIR)/stage.ready: $(XFCE_SERVER) $(XFCE_TOOLS) $(XFCE_DIR)/xfce4-terminal
 	python3 $(XFCE_PORT)/stage.py
 	touch "$@"
 
-$(XFCE_LIBS): $(XFCE_DIR)/stage.ready $(BUILD_DIR)/pkg/pkg-build
-	$(BUILD_DIR)/pkg/pkg-build xfce-runtime $(XFCE_VERSION) $(XFCE_DIR)/stage/xfce-runtime $@ \
-		'Fossa64 shared loader, GTK, X11 libraries and fonts for Xfce'
-
-$(XFCE_PACKAGE): $(XFCE_DIR)/stage.ready $(XFCE_LIBS) $(BUILD_DIR)/pkg/pkg-build
+$(XFCE_PACKAGE): $(XFCE_DIR)/stage.ready $(BUILD_DIR)/pkg/pkg-build
 	$(BUILD_DIR)/pkg/pkg-build xfce $(XFCE_VERSION) $(XFCE_DIR)/stage/xfce $@ \
-		'Xfce desktop with X.Org, Thunar and Terminal (requires xfce-runtime)'
+		'Xfce desktop with X.Org, Thunar and Terminal'
 
 .PHONY: xfce-iso run-xfce xfce-check xfce-pkg-check
 xfce-iso run-xfce xfce-check xfce-pkg-check: $(XFCE_PACKAGE) $(BUILD_DIR)/pkg/pkg-host
 	+$(MAKE) -C "$(OS)" -f Makefile -f "$(CURDIR)/$(XFCE_PORT)/image.mk" \
-		FOSSA64_REPO="$(CURDIR)" XFCE_ARCHIVES="$(abspath $(XFCE_LIBS) $(XFCE_PACKAGE))" port-$@
+		FOSSA64_REPO="$(CURDIR)" XFCE_ARCHIVE="$(abspath $(XFCE_PACKAGE))" port-$@

@@ -9,12 +9,12 @@ On Linux x86_64, place the OS checkout at `../fossa64` or set
 make list         # available ports
 make tools        # build the host tools
 make nano         # build one package
-make xfce         # build xfce-runtime and xfce
+make xfce         # build the Xfce desktop package
 make run-xfce     # boot a disposable desktop in QEMU
 ```
 
 Recipes live in `ports/`. Archives go to `repo/_pkges/` and host tools to
-`build/pkg/`. Install `xfce-runtime` before `xfce`, then run `startxfce4`.
+`build/pkg/`. Install `xfce` with `pkg`, then run `startxfce4`.
 
 Fossa64 code uses the [BSD 2-Clause license](LICENSE).
 Third-party components retain their own licenses.

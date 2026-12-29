@@ -153,14 +153,12 @@ def package_command(args, result):
 
 def check_packages():
     prompt(0)
-    package_command('add /opt/runtime.spkg', b'Installed xfce-runtime ')
     package_command('add /opt/xfce.spkg', b'Installed xfce ')
-    package_command('list -i', b'Installed packages (2)')
+    package_command('list -i', b'Installed packages (1)')
     enter('startxfce4')
     session(1)
     stop_session()
     package_command('remove xfce', b'Removed xfce')
-    package_command('remove xfce-runtime', b'Removed xfce-runtime')
     package_command('list -i', b'Installed packages (0)')
 
 

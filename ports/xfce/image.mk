@@ -9,13 +9,13 @@ XFCE_CPU = $(if $(filter kvm,$(XFCE_ACCEL)),host,$(QEMU_CPU))
 port-xfce-iso: $(XFCE_ISO)
 $(XFCE_INSTALL_ISO): private XFCE_TEST_FLAG := --install-test
 $(XFCE_INSTALL_ISO): src/user/init/console.conf
-$(XFCE_ISO) $(XFCE_INSTALL_ISO): $(XFCE_ARCHIVES) $(FOSSA64_REPO)/build/pkg/pkg-host \
+$(XFCE_ISO) $(XFCE_INSTALL_ISO): $(XFCE_ARCHIVE) $(FOSSA64_REPO)/build/pkg/pkg-host \
 		$(XFCE_PORT)/image.mk $(XFCE_PORT)/iso.py $(XFCE_PORT)/console.conf \
 		$(BUILD_DIR)/populate_root $(RUNTIME_FILES) $(BUILD_DIR)/kernel.elf \
 		$(BUILD_DIR)/initramfs.cpio $(BUILD_DIR)/init.elf $(BUILD_DIR)/shell.elf \
 		$(COREUTILS_ELFS) $(BUILD_DIR)/coreutils/svctl.elf $(PSC_POLICIES) \
 		src/tools/packers/mksilliconfs.py src/limine/BOOTX64.EFI src/limine/limine-uefi-cd.bin
-	python3 $(XFCE_PORT)/iso.py "$@" $(XFCE_TEST_FLAG) --packages $(XFCE_ARCHIVES) \
+	python3 $(XFCE_PORT)/iso.py "$@" $(XFCE_TEST_FLAG) --package "$(XFCE_ARCHIVE)" \
 		--policies $(PSC_POLICIES) --utilities $(COREUTILS_ELFS)
 
 port-run-xfce: check-ovmf port-xfce-iso
