@@ -27,3 +27,4 @@ pkg-publish:
 
 include mk/host.mk
 include mk/sdk.mk
+include mk/ports.mk
