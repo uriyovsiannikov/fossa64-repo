@@ -12,18 +12,18 @@
 #define LOGO_WIDTH 24U
 
 static const char *const logo[] = {
-	"          __",
-	"    .-'\" (M /--.",
-	"  .'   .'|o|  @ `..",
-	" /  .-/       _....'",
-	"|  '-/      .' |",
-	"|   /      |_\\ |",
-	" \\  |    /\\|  /",
-	"  '.|   /   .'",
-	"    |  /_.-'",
-	"    | /",
-	"    | |",
-	"   (,-,)"
+	"       .-.     .-.",
+	"      ( ( `---' ) )",
+	"       /  .   .  \\",
+	"      |   ( v )   |",
+	"       \\   `-'   /",
+	"  .--.  /       \\",
+	" / .-' /  /   \\  \\",
+	"| |   (  |     |  )",
+	" \\ `---\\ |     | /",
+	"  `----(_|_____|_)",
+	"",
+	"       Fossa64"
 };
 
 #define INFO_LINE_COUNT 8U
@@ -34,9 +34,9 @@ static const char *const information_labels[INFO_LINE_COUNT] = {
 };
 
 static const char *const logo_colors[] = {
-	"\033[94m", "\033[96m", "\033[95m", "\033[94m",
-	"\033[96m", "\033[95m", "\033[94m", "\033[96m",
-	"\033[95m", "\033[94m", "\033[96m", "\033[95m"
+	"\033[93m", "\033[93m", "\033[93m", "\033[93m",
+	"\033[33m", "\033[33m", "\033[33m", "\033[33m",
+	"\033[91m", "\033[91m", "\033[0m", "\033[97m"
 };
 
 static const char *const normal_palette[] = {
@@ -183,7 +183,7 @@ main(int argc, char **argv)
 				return 1;
 		}
 		if (row < INFO_LINE_COUNT) {
-			if (!write_string("\033[96m") ||
+			if (!write_string("\033[93m") ||
 			    !write_string(information_labels[row]) ||
 			    !write_string("\033[0m"))
 				return 1;
