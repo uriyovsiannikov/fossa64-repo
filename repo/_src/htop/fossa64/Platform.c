@@ -150,9 +150,9 @@ void Platform_getBattery(double* percent, ACPresence* isOnAC) {
 }
 
 void Platform_getHostname(char* buffer, size_t size) {
-   String_safeStrncpy(buffer, "OpenSillicon", size);
+   String_safeStrncpy(buffer, "fossa64", size);
 }
 
 const char* Platform_getRelease(void) {
-   return "OpenSillicon";
+   return "Fossa64";
 }
