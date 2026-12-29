@@ -38,7 +38,7 @@
 #include "config.h"
 #endif
 
-#if defined(OPEN_SILLICON)
+#if defined(FOSSA64)
 #include <curses.h>
 #elif defined(HAVE_NCURSES_H)
 #include <ncurses.h>
@@ -84,9 +84,9 @@ int va_system(char *str, ...) {
     va_start(ap, str);
     vsnprintf(buf, sizeof(buf), str, ap);
     va_end(ap);
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     (void)buf;
-    return -1; /* OpenSillicon has no child process launcher for font helpers. */
+    return -1; /* Fossa64 has no child process launcher for font helpers. */
 #else
     return system(buf);
 #endif
