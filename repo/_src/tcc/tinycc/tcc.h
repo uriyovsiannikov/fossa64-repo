@@ -81,7 +81,7 @@ extern long double strtold (const char *__nptr, char **__endptr);
 # define O_BINARY 0
 #endif
 
-/* Object and archive records may span multiple reads on OpenSillicon. */
+/* Object and archive records may span multiple reads on Fossa64. */
 static inline int tcc_read_full(int fd, void *buffer, size_t size)
 {
     char *p = buffer;
@@ -166,7 +166,7 @@ static inline int tcc_read_full(int fd, void *buffer, size_t size)
 #endif
 
 /* only native compiler supports -run */
-#if !defined(CONFIG_TCC_OPENSILLICON) && (defined _WIN32 == defined TCC_TARGET_PE)
+#if !defined(CONFIG_TCC_FOSSA64) && (defined _WIN32 == defined TCC_TARGET_PE)
 # if (defined __i386__ || defined _X86_) && defined TCC_TARGET_I386
 #  define TCC_IS_NATIVE
 # elif (defined __x86_64__ || defined _AMD64_) && defined TCC_TARGET_X86_64

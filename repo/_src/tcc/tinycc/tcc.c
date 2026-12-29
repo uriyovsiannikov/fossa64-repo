@@ -162,8 +162,8 @@ static const char version[] =
         " Darwin"
 #elif defined(__FreeBSD__) || defined(__FreeBSD_kernel__)
         " FreeBSD"
-#elif defined(CONFIG_TCC_OPENSILLICON)
-        " OpenSillicon"
+#elif defined(CONFIG_TCC_FOSSA64)
+        " Fossa64"
 #else
         " Linux"
 #endif

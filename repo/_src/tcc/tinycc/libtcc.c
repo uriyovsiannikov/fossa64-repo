@@ -737,7 +737,7 @@ LIBTCCAPI TCCState *tcc_new(void)
     s->nocommon = 1;
     s->warn_implicit_function_declaration = 1;
     s->ms_extensions = 1;
-#ifdef CONFIG_TCC_OPENSILLICON
+#ifdef CONFIG_TCC_FOSSA64
     s->static_link = 1;
 #endif
 
@@ -820,7 +820,10 @@ LIBTCCAPI TCCState *tcc_new(void)
     tcc_define_symbol(s, "__unix__", NULL);
     tcc_define_symbol(s, "__unix", NULL);
     tcc_define_symbol(s, "unix", NULL);
-# ifdef CONFIG_TCC_OPENSILLICON
+# ifdef CONFIG_TCC_FOSSA64
+    tcc_define_symbol(s, "__Fossa64__", NULL);
+    tcc_define_symbol(s, "FOSSA64", NULL);
+    /* Keep platform checks in source written for the original target working. */
     tcc_define_symbol(s, "__OpenSillicon__", NULL);
     tcc_define_symbol(s, "OPEN_SILLICON", NULL);
     tcc_define_symbol(s, "__NO_TLS", NULL);
@@ -987,7 +990,7 @@ LIBTCCAPI int tcc_set_output_type(TCCState *s, int output_type)
     /* add libc crt1/crti objects */
     if ((output_type == TCC_OUTPUT_EXE || output_type == TCC_OUTPUT_DLL) &&
         !s->nostdlib) {
-#ifdef CONFIG_TCC_OPENSILLICON
+#ifdef CONFIG_TCC_FOSSA64
         if (output_type == TCC_OUTPUT_EXE)
             tcc_add_crt(s, "crt0.o");
 #else
@@ -1844,8 +1847,8 @@ reparse:
             s->nostdlib = 1;
             break;
         case TCC_OPTION_run:
-#ifdef CONFIG_TCC_OPENSILLICON
-            tcc_error("-run is unavailable on OpenSillicon; compile to a file");
+#ifdef CONFIG_TCC_FOSSA64
+            tcc_error("-run is unavailable on Fossa64; compile to a file");
 #elif !defined(TCC_IS_NATIVE)
             tcc_error("-run is not available in a cross compiler");
 #endif

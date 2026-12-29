@@ -1,5 +1,5 @@
-#ifndef _OPENSILLICON_TCC_STDINT_H
-#define _OPENSILLICON_TCC_STDINT_H
+#ifndef _FOSSA64_TCC_STDINT_H
+#define _FOSSA64_TCC_STDINT_H
 
 /* TinyCC's stddef.h supplies the exact-width and pointer integer types. */
 #include <stddef.h>

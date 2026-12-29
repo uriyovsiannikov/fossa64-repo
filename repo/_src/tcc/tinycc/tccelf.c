@@ -1036,7 +1036,7 @@ ST_FUNC void build_got_entries(TCCState *s1)
             sym_index = ELFW(R_SYM)(rel->r_info);
             sym = &((ElfW(Sym) *)symtab_section->data)[sym_index];
 
-#ifdef CONFIG_TCC_OPENSILLICON
+#ifdef CONFIG_TCC_FOSSA64
             /* GCC emits PLT32 for external calls even in non-PIC objects.
                A static executable can call the resolved symbol directly. */
             if (s1->static_link && type == R_X86_64_PLT32) {
@@ -1199,7 +1199,7 @@ ST_FUNC void tcc_add_runtime(TCCState *s1)
     tcc_add_pragma_libs(s1);
     /* add libc */
     if (!s1->nostdlib) {
-#ifdef CONFIG_TCC_OPENSILLICON
+#ifdef CONFIG_TCC_FOSSA64
         tcc_add_library_err(s1, "c");
 #else
         tcc_add_library_err(s1, "c");
@@ -1213,7 +1213,7 @@ ST_FUNC void tcc_add_runtime(TCCState *s1)
         }
 #endif
         tcc_add_support(s1, TCC_LIBTCC1);
-#ifdef CONFIG_TCC_OPENSILLICON
+#ifdef CONFIG_TCC_FOSSA64
         /* libtcc1 may introduce references to libc routines such as memset. */
         tcc_add_library_err(s1, "c");
 #else
@@ -2085,9 +2085,9 @@ static int elf_output_file(TCCState *s1, const char *filename)
 
     file_type = s1->output_type;
     s1->nb_errors = 0;
-#ifdef CONFIG_TCC_OPENSILLICON
+#ifdef CONFIG_TCC_FOSSA64
     if (file_type == TCC_OUTPUT_DLL) {
-        tcc_error_noabort("shared libraries are unsupported on OpenSillicon");
+        tcc_error_noabort("shared libraries are unsupported on Fossa64");
         return -1;
     }
 #endif
@@ -2236,7 +2236,7 @@ static int elf_output_file(TCCState *s1, const char *filename)
         if (ret)
             goto the_end;
         /* Perform relocation to GOT or PLT entries */
-#ifdef CONFIG_TCC_OPENSILLICON
+#ifdef CONFIG_TCC_FOSSA64
         if (s1->got && s1->got->reloc)
             relocate_section(s1, s1->got);
         tidy_section_headers(s1, sec_order);
