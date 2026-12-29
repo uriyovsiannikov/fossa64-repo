@@ -11,6 +11,9 @@ USER_ASFLAGS := -m64 -ffreestanding -fno-pic -fno-pie -mno-red-zone
 
 X11_PREFIX ?= $(BUILD_DIR)/x11/prefix
 
+.PHONY: weston-deps
+weston-deps: $(X11_PREFIX)/lib/libfreetype.a
+
 # Reuse the existing PNG/FreeType recipe without building X11 applications.
 $(X11_PREFIX)/lib/libfreetype.a: $(LIBC_ARCHIVE) $(LIBZ_ARCHIVE) \
 		builders/build_feh.sh
