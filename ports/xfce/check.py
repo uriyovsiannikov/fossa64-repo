@@ -61,8 +61,14 @@ def click(dx, dy):
 
 
 def press(key):
-    monitor('sendkey ' + key + ' 45')
-    time.sleep(0.13)
+    # Send both halves of a chord together so a slow TCG guest cannot
+    # repeat a key while QEMU is waiting to schedule a release timer.
+    keys = key.split('-')
+    events = [{'type': 'key', 'data': {'down': down,
+               'key': {'type': 'qcode', 'data': code}}}
+              for down, codes in ((True, keys), (False, reversed(keys))) for code in codes]
+    qmp('input-send-event', events=events)
+    time.sleep(0.13 if accel == 'kvm' else 0.26)
 
 
 def type_text(text):
@@ -136,7 +142,7 @@ def processes():
 
 def stop_session():
     offset = log.stat().st_size
-    monitor('sendkey f12')
+    press('f12')
     prompt(offset)
     processes()
 
@@ -168,6 +174,8 @@ def check_live():
     frame('terminal', lambda f: f.count(200, 230, 470, 170, '000000') > 70000)
     time.sleep(1)
     enter('touch Desktop/xfce-test')
+    if accel == 'tcg':
+        time.sleep(2)
     # Switch to Russian, then correct a typo in the middle of the name.
     type_text('touch Desktop/')
     press('alt-shift')
@@ -184,7 +192,7 @@ def check_live():
     # Wait for the launch before leaving the button. On TCG pointer
     # motion can otherwise be coalesced with the release into a drag.
     monitor('mouse_move 0 300')
-    monitor('sendkey alt-f4')
+    press('alt-f4')
     wait_for(lambda: Frame().desktop(), 'close Thunar')
     click(-125, -300)
     frame('menu', lambda f: f.count(5, 44, 158, 198, '2f2f2f') > 18000)
