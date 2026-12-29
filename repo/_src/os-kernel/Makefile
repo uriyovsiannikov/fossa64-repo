@@ -1,7 +1,7 @@
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../../../../..)
 NAME := os-kernel
 VERSION ?= $(shell date -u +%Y%m%d%H%M%S)
-DESCRIPTION := OpenSillicon signed kernel and initramfs release
+DESCRIPTION := Fossa64 signed kernel and initramfs release
 STAGE := $(ROOT)/src/build/pkg/os-kernel-stage
 SIGNING_KEY ?= $(HOME)/.config/opensillicon/sysupgrade-signing.pem
 
