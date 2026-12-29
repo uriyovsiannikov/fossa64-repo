@@ -76,8 +76,6 @@ int main(int argc, char **argv)
         const char *profile = NULL;
         if (!strncmp(option, "-Dfossa64.profile", sizeof("-Dfossa64.profile") - 1))
             profile = option + sizeof("-Dfossa64.profile") - 1;
-        else if (!strncmp(option, "-Dopensillicon.profile", sizeof("-Dopensillicon.profile") - 1))
-            profile = option + sizeof("-Dopensillicon.profile") - 1;
         if (profile && !strncmp(profile, ".log=", 5)) {
             if (setenv("FOSSA64_JVM_PROFILE_LOG", profile + 5, 1)) return 1;
         }
