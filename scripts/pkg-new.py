@@ -38,13 +38,12 @@ def main() -> None:
     if package_dir.exists():
         fail(f"{package_dir.relative_to(ROOT)} already exists; leaving it untouched")
 
-    makefile = f'''ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)
+    makefile = f'''include ../../mk/port.mk
 NAME := {name}
 VERSION := {version}
 DESCRIPTION := {description}
 STAGE := $(ROOT)/build/pkg/{name}-stage
 
-.DEFAULT_GOAL := all
 .PHONY: all clean
 
 all:
@@ -79,11 +78,10 @@ Edit `build.sh` to build the program and copy its installed files under the
 provided staging directory. The package manager accepts regular files under
 `usr/` and `opt/`; for example, a command belongs at `usr/bin/{name}`.
 
-Build and publish this package from the repository root:
+Build the package from the repository root.
 
 ```sh
-make -C ports/{name}
-make pkg-publish PKGS={name}
+make {name}
 ```
 '''
 
@@ -92,7 +90,7 @@ make pkg-publish PKGS={name}
     (package_dir / "build.sh").write_text(build_script, encoding="utf-8")
     (package_dir / "README.md").write_text(readme, encoding="utf-8")
     print(f"Created {package_dir.relative_to(ROOT)}")
-    print("Edit build.sh, then run make pkg-publish PKGS=" + name)
+    print("Edit build.sh, then run make " + name)
 
 
 if __name__ == "__main__":
