@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+// SPDX-License-Identifier: MIT
 #include "jdwp.h"
 
 s32 jdwp_start_server(MiniJVM *jvm) { (void)jvm; return -1; }

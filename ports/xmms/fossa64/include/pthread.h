@@ -1,7 +1,7 @@
 #ifndef XMMS_PTHREAD_H
 #define XMMS_PTHREAD_H
-/* The cooperative runtime owns these types, including when sys/types.h is
- * included later. Keep musl from declaring a second, incompatible layout. */
+// the cooperative runtime owns these types, including when sys/types.h is
+// included later. keep musl from declaring a second, incompatible layout
 #define __DEFINED_pthread_t
 #define __DEFINED_pthread_attr_t
 #define __DEFINED_pthread_mutex_t

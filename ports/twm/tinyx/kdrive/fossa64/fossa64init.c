@@ -36,32 +36,32 @@ fossa64SetKey(unsigned int scan, KeySym plain, KeySym shifted)
 	key[1] = shifted;
 }
 
-/* The kernel keeps the E0 prefix separate from the Set 1 scan code. KDrive's
- * event API only accepts one byte; use its navigation key codes for the E0
- * keys, and synthetic codes for Print Screen, modifiers, and keypad keys. */
+// the kernel keeps the E0 prefix separate from the Set 1 scan code. KDrive's
+// event API only accepts one byte; use its navigation key codes for the E0
+// keys, and synthetic codes for Print Screen, modifiers, and keypad keys
 static unsigned int
 fossa64ScanCode(const struct os_keyboard_event *event)
 {
 	if (!event->extended)
 		return event->scancode;
 	switch (event->scancode) {
-	case 0x1c: return 0x60; /* keypad enter */
-	case 0x1d: return 0x61; /* right control */
-	case 0x35: return 0x62; /* keypad divide */
-	case 0x38: return 0x63; /* right alt */
-	case 0x37: return 0x64; /* Print Screen */
-	case OS_KEYBOARD_PAUSE_SCANCODE: return 0x65; /* synthetic Pause make */
-	case 0x2a: return FOSSA64_MAX_SCAN_CODE + 1; /* fake shift */
-	case 0x47: return 0x66; /* home */
-	case 0x48: return 0x67; /* up */
-	case 0x49: return 0x68; /* page up */
-	case 0x4b: return 0x69; /* left */
-	case 0x4d: return 0x6a; /* right */
-	case 0x4f: return 0x6b; /* end */
-	case 0x50: return 0x6c; /* down */
-	case 0x51: return 0x6d; /* page down */
-	case 0x52: return 0x6e; /* insert */
-	case 0x53: return 0x6f; /* delete */
+	case 0x1c: return 0x60; // keypad enter
+	case 0x1d: return 0x61; // right control
+	case 0x35: return 0x62; // keypad divide
+	case 0x38: return 0x63; // right alt
+	case 0x37: return 0x64; // print Screen
+	case OS_KEYBOARD_PAUSE_SCANCODE: return 0x65; // synthetic Pause make
+	case 0x2a: return FOSSA64_MAX_SCAN_CODE + 1; // fake shift
+	case 0x47: return 0x66; // home
+	case 0x48: return 0x67; // up
+	case 0x49: return 0x68; // page up
+	case 0x4b: return 0x69; // left
+	case 0x4d: return 0x6a; // right
+	case 0x4f: return 0x6b; // end
+	case 0x50: return 0x6c; // down
+	case 0x51: return 0x6d; // page down
+	case 0x52: return 0x6e; // insert
+	case 0x53: return 0x6f; // delete
 	default: return FOSSA64_MAX_SCAN_CODE + 1;
 	}
 }
@@ -154,7 +154,7 @@ fossa64KeyboardLoad(void)
 	fossa64SetKey(0x63, XK_Alt_R, NoSymbol);
 	fossa64SetKey(0x64, XK_Print, NoSymbol);
 	fossa64SetKey(0x65, XK_Pause, NoSymbol);
-	/* These codes match KDrive's keypad-to-navigation remapping table. */
+	// these codes match KDrive's keypad to navigation remapping table
 	fossa64SetKey(0x66, XK_Home, NoSymbol);
 	fossa64SetKey(0x67, XK_Up, NoSymbol);
 	fossa64SetKey(0x68, XK_Page_Up, NoSymbol);
@@ -239,7 +239,7 @@ fossa64PollEvents(void)
 		if (scan <= FOSSA64_MAX_SCAN_CODE) {
 			KdEnqueueKeyboardEvent((unsigned char)scan,
 			    event.pressed ? 0 : 0x80);
-			/* Pause has no PS/2 break code; synthesize its X release. */
+			// pause has no PS/2 break code; synthesize its X release
 			if (event.extended &&
 			    event.scancode == OS_KEYBOARD_PAUSE_SCANCODE &&
 			    event.pressed)

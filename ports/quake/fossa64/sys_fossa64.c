@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later */
+// SPDX-License-Identifier: GPL-2.0-or-later
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -10,7 +10,7 @@
 #include "format.h"
 
 qboolean isDedicated;
-/* QuakeC stores signed 32-bit offsets from its strings to engine strings. */
+// QuakeC stores signed 32 bit offsets from its strings to engine strings
 static _Alignas(64) byte game_heap[24 * 1024 * 1024];
 
 void Sys_Printf(char *format, ...)

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+// SPDX-License-Identifier: MIT
 #include "profile.h"
 #include "jvm_util.h"
 #include "jit.h"
@@ -11,8 +11,8 @@
 #include <string.h>
 #include <time.h>
 
-/* One native thread runs all fibers. Account the running fiber only: nested
- * native calls and GC yields must not count the same wall time twice. */
+// one native thread runs all fibers. account the running fiber only: nested
+// native calls and GC yields must not count the same wall time twice
 int jvm_profile_enabled, jvm_profile_methods;
 static FILE *output;
 static struct jvm_profile_scope *current;
@@ -39,8 +39,8 @@ static uint64_t ticks(void) {
         __asm__ volatile("lfence; rdtsc" : "=a"(lo), "=d"(hi) :: "memory");
         uint64_t value=((uint64_t)hi << 32) | lo;
         if(value>=previous_tsc) {previous_tsc=value;return value;}
-        /* Invariant does not promise synchronized counters on every CPU.
-         * Discard the partial interval rather than double-count backward jumps. */
+        // invariant does not promise synchronized counters on every CPU.
+        // discard the partial interval rather than double count backward jumps
         use_tsc=0;tsc_fallback=1;
         epoch_ns=epoch_ticks=last=jvm_profile_now();
         memset(totals,0,sizeof totals);memset(calls,0,sizeof calls);
@@ -59,7 +59,7 @@ void jvm_profile_init(void) {
     unsigned a,b,c,d;
     if (__get_cpuid_max(0x80000000, 0) >= 0x80000007) {
         __cpuid(0x80000007,a,b,c,d);
-        use_tsc = !!(d & (1U << 8)); /* invariant TSC; no guessed CPU frequency */
+        use_tsc = !!(d & (1U << 8)); // invariant TSC; no guessed CPU frequency
     }
     epoch_ns = jvm_profile_now();
     epoch_ticks = last = ticks();
@@ -74,8 +74,8 @@ void jvm_profile_init(void) {
         }
         if(output!=stderr) fprintf(stderr,"[MC profiler] log: %s\n",path);
     }
-    /* fopen/fprintf allocate too. Start accounting only after the epoch and
-     * output setup exist, so startup logging cannot count TSC uptime. */
+    // fopen/fprintf allocate too. start accounting only after the epoch and
+    // output setup exist, so startup logging cannot count TSC uptime
     epoch_ns=jvm_profile_now();epoch_ticks=last=ticks();
     jvm_profile_enabled=1;
     fprintf(stderr,"[MC profiler] %s\n",jvm_profile_methods ? "full method tracing (high overhead)" : "lightweight regions; Java time includes VM bridge");
@@ -121,8 +121,8 @@ void jvm_profile_method_enter(struct jvm_profile_scope *s,MethodInfo *m) {
         jvm_profile_enter(s,m->is_native ? PROFILE_NATIVE : PROFILE_VM,m);
         return;
     }
-    /* Nested Java calls need no timestamp/hash-table work. A native/GC/file
-     * transition still opens its own scope, preserving exclusive wall time. */
+    // nested Java calls need no timestamp/hash table work. a native/GC/file
+    // transition still opens its own scope, preserving exclusive wall time
     if(current && (current->bucket==PROFILE_JIT || current->bucket==PROFILE_INTERP))return;
     unsigned bucket=minijvm_jit_enabled && m->converted_code &&
         m->converted_code->jit.state==JIT_GEN_SUCCESS ? PROFILE_JIT : PROFILE_INTERP;
@@ -138,8 +138,8 @@ struct jvm_profile_scope *jvm_profile_switch(struct jvm_profile_scope *next) {
     account(ticks());struct jvm_profile_scope *old=current;current=next;return old;
 }
 void jvm_profile_x11_bytes(uint64_t bytes) { if(jvm_profile_enabled) image_bytes+=bytes; }
-/* Scale invariant-TSC ticks using this interval's observed monotonic duration.
- * This avoids a syscall per bytecode/native call and works across CPU speeds. */
+// scale invariant TSC ticks using this interval's observed monotonic duration.
+// this avoids a syscall per bytecode/native call and works across CPU speeds
 static uint64_t ms(uint64_t value,uint64_t span,uint64_t elapsed) {
     return span ? (uint64_t)(((__uint128_t)value*elapsed)/span/1000000) : 0;
 }
@@ -175,7 +175,7 @@ static void report(uint64_t now_ns) {
         if(best<METHOD_SLOTS) fprintf(output,"[MC method] self_ms=%llu calls=%llu %s\n",
             (unsigned long long)ms(methods[best].ticks,span,elapsed),(unsigned long long)methods[best].calls,methods[best].label);
     }
-    /* Bounded context sample for the hottest self-time methods. */
+    // bounded context sample for the hottest self time methods
     for(unsigned rank=0;rank<3;rank++) if(selected[rank]<METHOD_SLOTS) {
         int index=methods[selected[rank]].caller;
         fprintf(output,"[MC callers] %s",methods[selected[rank]].label);

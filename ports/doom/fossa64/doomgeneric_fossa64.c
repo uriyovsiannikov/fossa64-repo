@@ -1,16 +1,14 @@
-/*
- * doomgeneric back-end for Fossa64: X11 window through plain Xlib.
- *
- * Notes about the target X server (tinyx/kdrive, fossa64 driver):
- *   - 24-bit TrueColor, 32 bits per pixel, little-endian, no MIT-SHM and no
- *     XKB extension.  The frame therefore goes out through XPutImage and the
- *     key translation uses core XLookupKeysym instead of the Xkb helpers.
- *   - Keys are auto-repeated by faking release/press pairs.  Since the server
- *     cannot report detectable auto-repeat, matching releases are filtered out
- *     so that Doom keeps seeing a held key.
- *
- * Build with DOOMGENERIC_RESX/DOOMGENERIC_RESY set (see src/user/Makefile).
- */
+// doomgeneric back end for Fossa64: X11 window through plain Xlib.
+//
+// notes about the target X server (tinyx/kdrive, fossa64 driver):
+//   - 24 bit TrueColor, 32 bits per pixel, little endian, no MIT-SHM and no
+//     XKB extension.  the frame therefore goes out through XPutImage and the
+//     key translation uses core XLookupKeysym instead of the Xkb helpers.
+//   - keys are auto repeated by faking release/press pairs.  since the server
+//     cannot report detectable auto repeat, matching releases are filtered out
+//     so that Doom keeps seeing a held key.
+//
+// build with DOOMGENERIC_RESX/DOOMGENERIC_RESY set (see src/user/Makefile)
 
 #include "doomkeys.h"
 #include "doomgeneric.h"
@@ -86,7 +84,7 @@ static void queue_key(int pressed, unsigned int key_code)
 		}
 	}
 
-	/* Letters and printable ASCII keep their Doom key codes. */
+	// letters and printable ASCII keep their Doom key codes
 	if (key_code <= 0xff) {
 		key = (unsigned char)tolower((int)key_code);
 		goto push;
@@ -113,11 +111,9 @@ static void pump_events(void)
 			queue_key(1, XLookupKeysym(&e.xkey, 0));
 			break;
 		case KeyRelease:
-			/*
-			 * Auto-repeat: the server sends release immediately
-			 * followed by a press of the same key at the same
-			 * timestamp.  Drop both so the key stays "held".
-			 */
+			// auto repeat: the server sends release immediately
+			// followed by a press of the same key at the same
+			// timestamp.  drop both so the key stays "held"
 			if (XPending(display) > 0) {
 				XEvent next;
 
@@ -184,7 +180,7 @@ void DG_Init(void)
 	class_hint.res_class = "Doom";
 	XSetClassHint(display, window, &class_hint);
 
-	/* Keep the window at the native resolution; Doom cannot rescale. */
+	// keep the window at the native resolution; Doom cannot rescale
 	hints = XAllocSizeHints();
 	if (hints != NULL) {
 		hints->flags = PMinSize | PMaxSize;
@@ -204,7 +200,7 @@ void DG_Init(void)
 
 	XMapWindow(display, window);
 
-	/* Wait until the window manager has mapped us. */
+	// wait until the window manager has mapped us
 	for (;;) {
 		XEvent e;
 

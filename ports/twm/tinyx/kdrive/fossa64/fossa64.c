@@ -20,13 +20,13 @@ fossa64FramebufferPresent(ScreenPtr pScreen, shadowBufPtr pBuf)
 	int count;
 	struct os_framebuffer_rect rect;
 
-	/* With no rotation, the screen pixmap already uses card->pixels.
-	 * Avoid copying each damaged pixel back to the same address. */
+	// with no rotation, the screen pixmap already uses card->pixels.
+	// avoid copying each damaged pixel back to the same address
 	if (pBuf->pPixmap->devPrivate.ptr != card->pixels ||
 	    pBuf->pPixmap->devKind != (int)card->info.pitch)
 		shadowUpdatePacked(pScreen, pBuf);
-	/* Keep disjoint damage disjoint all the way to the device.  Its bounding
-	 * box can cover most of the screen for two small, distant updates. */
+	// keep disjoint damage disjoint all the way to the device.  its bounding
+	// box can cover most of the screen for two small, distant updates
 	count = REGION_NUM_RECTS(damage);
 	boxes = REGION_RECTS(damage);
 	for (int i = 0; i < count; i++) {

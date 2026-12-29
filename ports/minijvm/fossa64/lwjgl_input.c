@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+// SPDX-License-Identifier: MIT
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
@@ -137,9 +137,9 @@ static void pump_events(void)
             queue_event(&input.keyboard_events, code,
                 pressed && length == 1 ? (unsigned char) character[0] : 0, pressed, 0, 0);
         } else if (event.type == FocusOut) {
-            /* The window manager focuses the frame, then a click focuses its
-             * Canvas. That transfer is not a loss of focus for the game. A
-             * queued FocusOut may also be older than a subsequent FocusIn. */
+            // the window manager focuses the frame, then a click focuses its
+            // Canvas. that transfer is not a loss of focus for the game. a
+            // queued FocusOut may also be older than a subsequent FocusIn
             Window focus;
             int revert;
             XGetInputFocus(display, &focus, &revert);

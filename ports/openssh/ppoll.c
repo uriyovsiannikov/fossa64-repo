@@ -1,4 +1,4 @@
-/* Fossa64 currently exposes poll(2), but not the ppoll syscall. */
+// Fossa64 currently exposes poll(2), but not the ppoll syscall
 #include <errno.h>
 #include <limits.h>
 #include <poll.h>
@@ -26,7 +26,7 @@ ppoll(struct pollfd *fds, nfds_t count, const struct timespec *timeout,
     if (mask != NULL) {
         if (sigprocmask(SIG_SETMASK, mask, &oldmask) < 0)
             return -1;
-        /* Bound the lost-wakeup window until the kernel offers atomic ppoll. */
+        // bound the lost wakeup window until the kernel offers atomic ppoll
         if (ms < 0 || ms > 100)
             ms = 100;
     }

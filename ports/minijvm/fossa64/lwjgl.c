@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+// SPDX-License-Identifier: MIT
 #define GL_GLEXT_PROTOTYPES
 #include <GL/osmesa.h>
 #include <X11/Xlib.h>
@@ -50,7 +50,7 @@ static Window canvas_window(Runtime *runtime)
 
 static XImage *make_image(Display *display, int width, int height)
 {
-    // Limit allocation to 64 MiB and accept the native TinyX TrueColor layout.
+    // limit allocation to 64 MiB and accept the native TinyX TrueColor layout
     if (width < 1 || height < 1 || width > 4096 || height > 4096) {
         return NULL;
     }
@@ -147,8 +147,8 @@ static s32 create(Runtime *runtime, JClass *clazz)
     return RUNTIME_STATUS_NORMAL;
 }
 
-/* Keep an unclipped server-side copy. Every present repaints the window,
- * including after exposure, but only changed pixels cross the socket. */
+// keep an unclipped server side copy. every present repaints the window,
+// including after exposure, but only changed pixels cross the socket
 static void present_image(Display *display)
 {
     XImage *image = surface.image;

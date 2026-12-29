@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+// SPDX-License-Identifier: MIT
 #include <errno.h>
 #include <cpuid.h>
 #include "threads.h"
@@ -42,7 +42,7 @@ static uint64_t clock_ns(clockid_t clock)
 	return (uint64_t)ts.tv_sec * 1000000000 + ts.tv_nsec;
 }
 
-/* tinycthread in miniJVM uses absolute wall-clock deadlines. */
+// tinycthread in miniJVM uses absolute wall clock deadlines
 static uint64_t convert_deadline(const struct timespec *absolute)
 {
 	if (!absolute)
@@ -177,10 +177,10 @@ thrd_t thrd_current(void) { return current->id; }
 int thrd_equal(thrd_t a, thrd_t b) { return a == b; }
 void thrd_yield(void) { if (fibers != current || current->next) schedule(); }
 
-/* Poll GC/suspension at the existing backedges, but switch fibers at a time
- * quantum instead of every 256 loop branches. Calibrate passively against the
- * OS clock; no assumed CPU MHz and no startup sleep. Deadlines and blocking
- * waits still go through schedule() immediately. */
+// poll GC/suspension at the existing backedges, but switch fibers at a time
+// quantum instead of every 256 loop branches. calibrate passively against the
+// OS clock; no assumed CPU MHz and no startup sleep. deadlines and blocking
+// waits still go through schedule() immediately
 static uint64_t yield_start_ticks, yield_start_ns, yield_quantum, yield_last;
 static int yield_clock_checked, yield_invariant;
 static uint64_t yield_ticks(void) {

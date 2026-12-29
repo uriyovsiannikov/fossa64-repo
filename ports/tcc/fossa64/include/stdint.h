@@ -1,7 +1,7 @@
 #ifndef _FOSSA64_TCC_STDINT_H
 #define _FOSSA64_TCC_STDINT_H
 
-/* TinyCC's stddef.h supplies the exact-width and pointer integer types. */
+// TinyCC's stddef.h supplies the exact width and pointer integer types
 #include <stddef.h>
 #include <limits.h>
 

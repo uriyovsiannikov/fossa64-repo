@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later */
+// SPDX-License-Identifier: GPL-2.0-or-later
 #include <stdint.h>
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
@@ -135,7 +135,7 @@ void VID_Update(vrect_t *rects)
 
 void D_BeginDirectRect(int x, int y, byte *bitmap, int width, int height)
 {
-	/* The disk icon is optional and the next frame repaints the image. */
+	// the disk icon is optional and the next frame repaints the image
 	(void)x; (void)y; (void)bitmap; (void)width; (void)height;
 }
 

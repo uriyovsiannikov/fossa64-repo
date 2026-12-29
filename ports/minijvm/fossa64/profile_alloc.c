@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+// SPDX-License-Identifier: MIT
 #include "profile.h"
 #include <stddef.h>
 void *__real_malloc(size_t);

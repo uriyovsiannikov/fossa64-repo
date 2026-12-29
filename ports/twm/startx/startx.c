@@ -1,4 +1,4 @@
-/* Fossa64 graphical session supervisor. */
+// Fossa64 graphical session supervisor
 #include "abi/ioctl.h"
 #include "abi/process_info.h"
 #include <errno.h>
@@ -98,8 +98,8 @@ static int stop_xfce_clients(pid_t server)
 	struct os_process_info processes[OS_PROCESS_INFO_MAX];
 	uint64_t parent = getpid();
 	int error = 0;
-	/* On Fossa64, orphaned children are adopted by their grandparent.
-	 * Reap the D-Bus runner's remaining descendants before closing X. */
+	// on Fossa64, orphaned children are adopted by their grandparent.
+	// reap the D Bus runner's remaining descendants before closing X
 	for (;;) {
 		size_t size = sizeof(processes);
 		if (sysctlbyname("kern.proc.all", processes, &size, NULL, 0) < 0)
@@ -147,7 +147,7 @@ int main(int argc, char **argv)
 	int failed_status = 0;
 	const char *failure = NULL;
 	int failure_error = 0;
-	/* Check executables before taking over the framebuffer. */
+	// check executables before taking over the framebuffer
 	for (unsigned i = 0; i < 4; i++) {
 		if (!commands[i]) continue;
 		const char *path = commands[i][0];
@@ -198,7 +198,7 @@ int main(int argc, char **argv)
 		struct timespec delay = {0, 300000000};
 		nanosleep(&delay, NULL);
 	}
-	/* The terminal must remain available even if wallpaper decoding stalls. */
+	// the terminal must remain available even if wallpaper decoding stalls
 	children[3] = launch(commands[3]);
 	if (children[3] < 0) { failure = "fork terminal"; failure_error = errno; goto cleanup; }
 	children[2] = launch(commands[2]);
@@ -245,7 +245,7 @@ supervise:
 	}
 cleanup:
 	if (stopping) result = 0;
-	/* Clients leave first so they can still communicate with the server. */
+	// clients leave first so they can still communicate with the server
 	for (int i = 3; i >= 1; i--)
 		if (stop_child(children[i], xfce ? 10 : 1) < 0) perror("startx: stop session client");
 	if (xfce && stop_xfce_clients(children[0]) < 0) {
@@ -258,7 +258,7 @@ cleanup:
 		result = 1;
 	}
 	if (*runtime && rmdir(runtime) < 0 && errno != ENOENT) {
-		/* Session services can leave files in the private fallback directory. */
+		// session services can leave files in the private fallback directory
 		char *remove_args[] = {"/bin/rm", "-rf", "--", runtime, NULL};
 		pid_t cleaner = launch(remove_args), waited;
 		do {

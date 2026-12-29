@@ -1,4 +1,4 @@
-/* Native browser fonts are TrueType; retain hinting and both rasterizers. */
+// native browser fonts are TrueType; retain hinting and both rasterizers
 FT_USE_MODULE(FT_Module_Class, autofit_module_class)
 FT_USE_MODULE(FT_Driver_ClassRec, tt_driver_class)
 FT_USE_MODULE(FT_Module_Class, psnames_module_class)

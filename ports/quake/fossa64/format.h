@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later */
+// SPDX-License-Identifier: GPL-2.0-or-later
 #ifndef QUAKE_FOSSA64_FORMAT_H
 #define QUAKE_FOSSA64_FORMAT_H
 

@@ -1,11 +1,11 @@
 #
-# Default twm configuration file; needs to be kept small to conserve string
-# space in systems whose compilers don't handle medium-sized strings.
+# default twm configuration file; needs to be kept small to conserve string
+# space in systems whose compilers don't handle medium sized strings
 #
-# Sites should tailor this file, providing any extra title buttons, menus, etc.
-# that may be appropriate for their environment.  For example, if most of the
+# sites should tailor this file, providing any extra title buttons, menus, etc.
+# that may be appropriate for their environment.  for example, if most of the
 # users were accustomed to uwm, the defaults could be set up not to decorate
-# any windows and to use meta-keys.
+# any windows and to use meta keys
 #
 
 NoGrabServer
@@ -43,7 +43,7 @@ Color
 }
 
 #
-# Define some useful functions for motion-based actions.
+# define some useful functions for motion based actions
 #
 MoveDelta 3
 Function "move-or-lower" { f.move f.deltastop f.lower }
@@ -51,7 +51,7 @@ Function "move-or-raise" { f.move f.deltastop f.raise }
 Function "move-or-iconify" { f.move f.deltastop f.iconify }
 
 #
-# Set some useful bindings.  Sort of uwm-ish, sort of simple-button-ish
+# set some useful bindings.  sort of uwm ish, sort of simple button ish
 #
 Button1 = : root : f.menu "defops"
 
@@ -69,7 +69,7 @@ Button1 = : iconmgr : f.iconify
 Button2 = : iconmgr : f.iconify
 
 #
-# And a menus with the usual things
+# and a menus with the usual things
 #
 menu "defops"
 {

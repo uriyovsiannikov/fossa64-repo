@@ -1,9 +1,7 @@
-/*
-htop - UnsupportedProcessTable.c
-(C) 2014 Hisham H. Muhammad
-Released under the GNU GPLv2+, see the COPYING file
-in the source distribution for its full text.
-*/
+// htop - UnsupportedProcessTable.c
+// (C) 2014 Hisham H. Muhammad
+// Released under the GNU GPLv2+, see the COPYING file
+// in the source distribution for its full text.
 
 #include "config.h" // IWYU pragma: keep
 
@@ -46,7 +44,7 @@ void ProcessTable_goThroughEntries(ProcessTable* super) {
    struct os_process_info entries[OS_PROCESS_INFO_MAX];
    size_t size = sizeof(entries);
    if (sysctlbyname("kern.proc.all", entries, &size, NULL, 0) < 0) {
-      /* Keep the previous rows if a refresh fails. */
+      // keep the previous rows if a refresh fails
       for (int i = 0; i < Vector_size(super->super.rows); i++)
          ((Process*)Vector_get(super->super.rows, i))->super.updated = true;
       return;
@@ -62,7 +60,7 @@ void ProcessTable_goThroughEntries(ProcessTable* super) {
       Process_setParent(proc, entry->parent_pid <= INT_MAX ? (pid_t)entry->parent_pid : 0);
       Process_setThreadGroup(proc, pid);
 
-      /* Avoid passing control characters from executable names to curses. */
+      // avoid passing control characters from executable names to curses
       char name[OS_PROCESS_NAME_SIZE];
       memcpy(name, entry->name, sizeof(name));
       name[sizeof(name) - 1] = '\0';

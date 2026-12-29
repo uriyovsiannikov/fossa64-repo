@@ -187,7 +187,7 @@ public final class GL11 {
     private static native void nReadPixels(int x, int y, int width, int height,
             int format, int type, byte[] pixels, int offset);
 
-    // OpenGL retains client-array pointers until the corresponding binding changes.
+    // OpenGL retains client array pointers until the corresponding binding changes
     private static Buffer vertexArray;
     private static Buffer normalArray;
     private static Buffer colorArray;

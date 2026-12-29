@@ -1,4 +1,4 @@
-/* Native PCM output for the statically linked XMMS port. */
+// native PCM output for the statically linked XMMS port
 #include "abi/audio.h"
 #include "xmms/plugin.h"
 #include <errno.h>

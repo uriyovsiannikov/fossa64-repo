@@ -1,12 +1,12 @@
-/* SPDX-License-Identifier: MIT */
+// SPDX-License-Identifier: MIT
 #include <errno.h>
 #include <fcntl.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
-/* The kernel has no rename syscall. Java File.renameTo does not promise atomicity;
- * support regular files without overwriting an existing destination. */
+// the kernel has no rename syscall. java File.renameTo does not promise atomicity;
+// support regular files without overwriting an existing destination
 int minijvm_rename(const char *source, const char *destination)
 {
     int input = open(source, O_RDONLY);

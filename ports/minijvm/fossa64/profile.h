@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+// SPDX-License-Identifier: MIT
 #ifndef FOSSA64_JVM_PROFILE_H
 #define FOSSA64_JVM_PROFILE_H
 #include <stdint.h>

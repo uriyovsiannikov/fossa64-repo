@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+// SPDX-License-Identifier: MIT
 .text
 .globl fiber_switch
 .type fiber_switch, @function

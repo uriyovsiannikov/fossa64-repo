@@ -1,8 +1,8 @@
 #ifndef FOSSA64_XCB_PTHREAD_H
 #define FOSSA64_XCB_PTHREAD_H
 
-/* XCB's single-thread build on Fossa64.  This is intentionally not a
- * general pthread implementation: the OS currently has no user threads. */
+// XCB's single thread build on Fossa64.  this is intentionally not a
+// general pthread implementation: the OS currently has no user threads
 typedef struct { unsigned char unused; } pthread_mutex_t;
 typedef struct { unsigned char unused; } pthread_cond_t;
 typedef unsigned long pthread_t;

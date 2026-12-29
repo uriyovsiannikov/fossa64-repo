@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+// SPDX-License-Identifier: MIT
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -39,7 +39,7 @@ static uint64_t clock_ns(clockid_t clock)
 	return (uint64_t)ts.tv_sec * 1000000000 + ts.tv_nsec;
 }
 
-/* tinycthread in miniJVM uses absolute wall-clock deadlines. */
+// tinycthread in miniJVM uses absolute wall clock deadlines
 static uint64_t convert_deadline(const struct timespec *absolute)
 {
 	if (!absolute)

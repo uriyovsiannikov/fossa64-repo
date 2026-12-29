@@ -1,10 +1,8 @@
-/*
-htop - unsupported/Platform.c
-(C) 2014 Hisham H. Muhammad
-(C) 2015 David C. Hunt
-Released under the GNU GPLv2+, see the COPYING file
-in the source distribution for its full text.
-*/
+// htop - unsupported/Platform.c
+// (C) 2014 Hisham H. Muhammad
+// (C) 2015 David C. Hunt
+// Released under the GNU GPLv2+, see the COPYING file
+// in the source distribution for its full text.
 
 #include "config.h" // IWYU pragma: keep
 
@@ -44,7 +42,7 @@ const unsigned int Platform_numberOfSignals = ARRAYSIZE(Platform_signals);
 enum {
    MEMORY_CLASS_USED = 0,
    MEMORY_CLASS_CACHED,
-}; // N.B. the chart will display categories in this order
+}; // n.B. the chart will display categories in this order
 
 const MemoryClass Platform_memoryClasses[] = {
    [MEMORY_CLASS_USED] = { .label = "used", .countsAsUsed = true, .countsAsCache = false, .color = MEMORY_1 },
@@ -64,16 +62,16 @@ const MeterClass* const Platform_meterTypes[] = {
 };
 
 bool Platform_init(void) {
-   /* no platform-specific setup needed */
+   // no platform specific setup needed
    return true;
 }
 
 void Platform_done(void) {
-   /* no platform-specific cleanup needed */
+   // no platform specific cleanup needed
 }
 
 void Platform_setBindings(Htop_Action* keys) {
-   /* no platform-specific key bindings */
+   // no platform specific key bindings
    (void) keys;
 }
 

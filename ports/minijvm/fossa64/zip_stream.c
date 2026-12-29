@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+// SPDX-License-Identifier: MIT
 #include <zlib.h>
 #include <stdlib.h>
 #include "jvm_util.h"
