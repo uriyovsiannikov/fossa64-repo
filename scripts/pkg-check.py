@@ -2,6 +2,7 @@
 from hashlib import sha256
 import os
 from pathlib import Path
+import random
 import struct
 import subprocess
 import tempfile
@@ -54,9 +55,23 @@ def test(tmp):
     bad.write_bytes(bad_count)
     pkg('add', bad, reject='invalid package file count')
 
-    # Cross the old 256-entry and 256 KiB limits independently of actual disk contents.
     db = root / 'var/db/pkg'
     db.mkdir(parents=True)
+    # Old databases can contain entries in arbitrary order. A dash sorts
+    # before a slash in ASCII but must not separate parents from children.
+    paths = [f'usr/share/test/{i}' for i in range(50000)]
+    random.Random(420).shuffle(paths)
+    legacy = db / 'legacy.db'
+    legacy.write_bytes(archive('legacy', paths, record=True))
+    for conflict in ('usr/share/test', 'usr/share/test/49999', 'usr/share/test/1000/child'):
+        bad.write_bytes(archive('other', ['usr/share/test-1', conflict]))
+        pkg('add', bad, reject='reserved by legacy')
+    bad.write_bytes(archive('other', ['usr/share/test-1', 'usr/share/test/1000.txt']))
+    pkg('add', bad)
+    pkg('remove', 'other')
+    legacy.unlink()
+
+    # Cross the old 256-entry and 256 KiB limits.
     for i in range(1100):
         name = f'pkg{i:04}'
         paths = ['opt/' + name]
