@@ -1,7 +1,7 @@
 /*
- * doomgeneric back-end for OpenSillicon: X11 window through plain Xlib.
+ * doomgeneric back-end for Fossa64: X11 window through plain Xlib.
  *
- * Notes about the target X server (tinyx/kdrive, opensillicon driver):
+ * Notes about the target X server (tinyx/kdrive, fossa64 driver):
  *   - 24-bit TrueColor, 32 bits per pixel, little-endian, no MIT-SHM and no
  *     XKB extension.  The frame therefore goes out through XPutImage and the
  *     key translation uses core XLookupKeysym instead of the Xkb helpers.

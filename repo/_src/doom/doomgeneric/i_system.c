@@ -264,7 +264,7 @@ void I_Quit (void)
 #endif
 }
 
-#if !defined(_WIN32) && !defined(__MACOSX__) && !defined(__DJGPP__) && !defined(OPEN_SILLICON)
+#if !defined(_WIN32) && !defined(__MACOSX__) && !defined(__DJGPP__) && !defined(FOSSA64)
 #define ZENITY_BINARY "/usr/bin/zenity"
 
 // returns non-zero if zenity is available
@@ -454,7 +454,7 @@ void I_Error (char *error, ...)
         exit(-1);
     }
 
-#elif defined(OPEN_SILLICON)
+#elif defined(FOSSA64)
     {
         /* The X11 port writes errors to stderr; zenity is not available. */
     }
