@@ -11,6 +11,13 @@ HOST_CC ?= cc
 CC := gcc
 export HOST_CC CC
 PORTS := $(sort $(notdir $(patsubst %/,%,$(dir $(wildcard ports/*/Makefile)))))
+# Public port names start independent make processes that share the SDK
+# and host binaries. Schedule those entry points in order. The inner builds
+# still use the jobserver for parallel compilation.
+ifneq ($(filter $(PORTS),$(MAKECMDGOALS)),)
+.NOTPARALLEL:
+endif
+
 .PHONY: help list tools pkg-new pkg-publish pkg-from-stage $(PORTS)
 help:
 	@echo 'make list | make <port> | make tools | make pkg-new NAME=... VERSION=...'
