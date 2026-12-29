@@ -34,7 +34,7 @@ if [ ! -x "$host_tools/progs/tic" ] || [ ! -x "$host_tools/progs/infocmp" ]; the
 	build_component "HOST ncurses tools" make -C "$host_tools" \
 		-j"${NANO_JOBS:-4}"
 fi
-# ncurses uses this clock for input deadlines. OpenSillicon provides CLOCK_MONOTONIC.
+# ncurses uses this clock for input deadlines. Fossa64 provides CLOCK_MONOTONIC.
 clock_header="$src/ncurses/curses.priv.h"
 if grep -q 'GetClockTime(t) clock_gettime(CLOCK_REALTIME, t)' "$clock_header"; then
 	sed -i 's/GetClockTime(t) clock_gettime(CLOCK_REALTIME, t)/GetClockTime(t) clock_gettime(CLOCK_MONOTONIC, t)/' "$clock_header"
@@ -50,7 +50,7 @@ if [ "$(cat "$out/ncurses/.musl-build-key" 2>/dev/null || true)" != "$build_key"
 fi
 cd "$out/ncurses"
 fallbacks=xterm,xterm-256color,screen,screen-256color,vt100,vt220,linux,dumb
-if [ ! -f Makefile ] || [ "$(cat .opensillicon-fallbacks 2>/dev/null || true)" != "$fallbacks" ]; then
+if [ ! -f Makefile ] || [ "$(cat .fossa64-fallbacks 2>/dev/null || true)" != "$fallbacks" ]; then
 	TIC="$host_tools/progs/tic" INFOCMP="$host_tools/progs/infocmp" \
 	CPPFLAGS="$cppflags" CFLAGS="$cflags" \
 	LDFLAGS="-nostdlib -static -no-pie -Wl,-T,$root/src/user/c_linker.ld $root/src/build/musl/sysroot/lib/crt1.o" \
@@ -59,7 +59,7 @@ if [ ! -f Makefile ] || [ "$(cat .opensillicon-fallbacks 2>/dev/null || true)" !
 		--without-progs --without-tests --without-manpages --without-cxx \
 		--without-cxx-binding --without-ada --without-debug --without-shared \
 		--disable-widec --disable-database --with-fallbacks="$fallbacks"
-	printf '%s\n' "$fallbacks" > .opensillicon-fallbacks
+	printf '%s\n' "$fallbacks" > .fossa64-fallbacks
 fi
 # configure changes FALLBACK_LIST without making fallback.c depend on it.
 fallback_words=$(printf '%s' "$fallbacks" | tr ',' ' ')
