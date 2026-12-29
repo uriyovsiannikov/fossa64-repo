@@ -26,3 +26,4 @@ pkg-publish:
 	PKGS="$(PKGS)" python3 scripts/pkg-publish.py
 
 include mk/host.mk
+include mk/sdk.mk
