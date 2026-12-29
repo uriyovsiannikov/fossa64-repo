@@ -74,7 +74,7 @@ void feh_handle_signal(int signo)
 {
 	switch (signo) {
 		case SIGALRM:
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 			if (childpid)
 				killpg(childpid, SIGINT);
 #endif
@@ -87,7 +87,7 @@ void feh_handle_signal(int signo)
 		case SIGTERM:
 		case SIGQUIT:
 			if (childpid)
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 				killpg(childpid, SIGINT);
 #else
 				kill(childpid, SIGINT);

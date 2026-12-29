@@ -321,7 +321,7 @@ void feh_event_handle_stdin(void)
 	KeySym keysym = NoSymbol;
 	if (read(STDIN_FILENO, &stdin_buf, 1) <= 0) {
 		control_via_stdin = 0;
-		#ifndef OPEN_SILLICON
+		#ifndef FOSSA64
 		if (isatty(STDIN_FILENO) && getpgrp() == (tcgetpgrp(STDIN_FILENO))) {
 			weprintf("reading a command from stdin failed - disabling control via stdin");
 			restore_stdin();
@@ -459,7 +459,7 @@ void feh_event_handle_generic(winwidget winwid, unsigned int state, KeySym keysy
 					build_caption_filename(FEH_FILE(winwid->file->data), 1);
 				if (!caption_filename) {
 					winwid->caption_entry = 0;
-					im_weprintf(winwid, "caption files are not supported on OpenSillicon");
+					im_weprintf(winwid, "caption files are not supported on Fossa64");
 					return;
 				}
 				winwid->caption_entry = 0;

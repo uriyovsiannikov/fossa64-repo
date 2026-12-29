@@ -81,9 +81,9 @@ gib_hash* conversion_cache = NULL;
 
 int childpid = 0;
 
-	#ifndef OPEN_SILLICON
+	#ifndef FOSSA64
 static int feh_file_is_raw(char *filename);
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 static char *feh_http_load_image(char *url);
 #endif
 static char *feh_dcraw_load_image(char *filename);
@@ -368,7 +368,7 @@ int feh_load_image(Imlib_Image * im, feh_file * file)
 		return 0;
 
 	if (path_is_url(file->filename)) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 		feh_err = LOAD_ERROR_CURL;
 		err = IMLIB_LOAD_ERROR_FILE_DOES_NOT_EXIST;
 #else
@@ -389,7 +389,7 @@ int feh_load_image(Imlib_Image * im, feh_file * file)
 		}
 	}
 
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 	if (opt.conversion_timeout >= 0 && (
 			(err == IMLIB_LOAD_ERROR_UNKNOWN) ||
 			(err == IMLIB_LOAD_ERROR_NO_LOADER_FOR_FILE_FORMAT))) {
@@ -599,7 +599,7 @@ void feh_reload_image(winwidget w, int resize, int force_new)
 	return;
 }
 
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 static int feh_file_is_raw(char *filename)
 {
 	childpid = fork();
@@ -837,7 +837,7 @@ static char *feh_magick_load_image(char *filename)
 
 	return sfn;
 }
-#endif /* !OPEN_SILLICON: optional external image converters */
+#endif /* !FOSSA64: optional external image converters */
 
 #ifdef HAVE_LIBCURL
 

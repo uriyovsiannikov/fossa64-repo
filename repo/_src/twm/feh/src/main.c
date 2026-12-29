@@ -166,7 +166,7 @@ int feh_main_iteration(int block)
 		 *   if they try to write to stdout or change terminal attributes. They
 		 *   also don't get input from stdin anyway.
 		 */
-		#ifndef OPEN_SILLICON
+		#ifndef FOSSA64
 		if (isatty(STDIN_FILENO) && !opt.multiwindow && getpgrp() == (tcgetpgrp(STDIN_FILENO))) {
 			setup_stdin();
 		}
@@ -315,7 +315,7 @@ void feh_clean_exit(void)
 	 *   controlling terminal, in that case we probably shouldn't be messing
 	 *   around with it) <https://github.com/derf/feh/issues/324>
 	 */
-	#ifndef OPEN_SILLICON
+	#ifndef FOSSA64
 	if (control_via_stdin && isatty(STDIN_FILENO) && getpgrp() == (tcgetpgrp(STDIN_FILENO)))
 		restore_stdin();
 	#endif
