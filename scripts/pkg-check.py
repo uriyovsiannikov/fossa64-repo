@@ -97,6 +97,23 @@ def test(tmp):
         assert '1201 files' in pkg('add', 'big')
         assert (root / 'usr/share/big/data').stat().st_size == 65 * 1024 * 1024
         assert 'Installed packages (1101)' in pkg('list', '-i')
+        # A same-size edit at a block boundary must prevent removal.
+        data = root / 'usr/share/big/data'
+        with data.open('r+b') as f:
+            f.seek(4096)
+            f.write(b'x')
+        pkg('remove', 'big', reject='modified file')
+        assert data.exists() and (db / 'big.db').exists()
+        with data.open('r+b') as f:
+            f.seek(4096)
+            f.write(b'\0')
+
+        (files / 'overflow').unlink()
+        (files / 'data').write_bytes(b'updated')
+        package.unlink()
+        subprocess.run([tools / 'pkg-build', 'big', '2', stage, repo / 'big-2.spkg'], check=True)
+        assert 'Upgrading big 1 -> 2' in pkg('upgrade', 'big')
+        assert data.read_bytes() == b'updated'
         pkg('remove', 'big')
         assert not (db / 'big.db').exists()
         assert not any((root / 'usr/share/big').glob('*'))
