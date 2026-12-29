@@ -1,5 +1,5 @@
-#ifdef OPEN_SILLICON
-#include "../../opensillicon/profile.h"
+#ifdef FOSSA64
+#include "../../fossa64/profile.h"
 #endif
 
 #include <errno.h>
@@ -272,11 +272,11 @@ s32 _gc_thread_run(void *para) {
 
         s64 heap = gc_sum_heap(collector);
         if (cur_mil - collector->lastgc > jvm->garbage_collect_period_ms || heap >= jvm->max_heap_size * jvm->heap_overload_percent / 100) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
             { PROFILE_SCOPE(PROFILE_GC);
 #endif
             _garbage_collect(collector);
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
             }
 #endif
             collector->lastgc = currentTimeMillis();

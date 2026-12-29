@@ -3,7 +3,7 @@
 Build the Java probes (JDK 8 or newer on the host):
 
 ```sh
-sh src/tools/pkg/repo/_src/minijvm/opensillicon/tests/build.sh \
+sh src/tools/pkg/repo/_src/minijvm/fossa64/tests/build.sh \
     src/build/minijvm-world-check /path/to/client.jar
 ```
 

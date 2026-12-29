@@ -13,7 +13,7 @@ mkdir -p "$build"
 
 # Compile with SSE for Java floating-point bytecodes.
 gcc_headers=$("$cc" -print-file-name=include)
-set -- "$@" "$src/vendor/utils/sljit/sljitLir.c" "$src/vendor/main.c" "$src/opensillicon/"*.c "$src/opensillicon/context.S"
+set -- "$@" "$src/vendor/utils/sljit/sljitLir.c" "$src/vendor/main.c" "$src/fossa64/"*.c "$src/fossa64/context.S"
 for input in "$src/vendor/jvm/"*.c "$src/vendor/utils/"*.c; do
     case "$input" in
         */jdwp.c|*/tinycthread.c) ;;
@@ -26,7 +26,7 @@ done
     -I"$src/vendor/utils/sljit" -I"$src/vendor/jvm" -I"$src/vendor/utils" -I"$x11/include" -I"$mesa/include" \
     -Isrc/user/thirdparty/mbedtls/include -Isrc/user/thirdparty/mbedtls/fossa64 \
     -DMBEDTLS_CONFIG_FILE='"fossa64_mbedtls_config.h"' \
-    -Isrc/tools/pkg/repo/_src/twm/deps/libz -DOPEN_SILLICON -DMINIZ_NO_TIME \
+    -Isrc/tools/pkg/repo/_src/twm/deps/libz -DFOSSA64 -DMINIZ_NO_TIME \
     $(cat src/mk/dynamic.flags) -no-pie \
     -Wl,--wrap=malloc -Wl,--wrap=calloc -Wl,--wrap=realloc -Wl,--wrap=free \
     "$crt" -Wl,--start-group "$@" "$libc" \

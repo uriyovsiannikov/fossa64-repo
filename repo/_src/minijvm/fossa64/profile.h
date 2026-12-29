@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
-#ifndef OPEN_SILLICON_JVM_PROFILE_H
-#define OPEN_SILLICON_JVM_PROFILE_H
+#ifndef FOSSA64_JVM_PROFILE_H
+#define FOSSA64_JVM_PROFILE_H
 #include <stdint.h>
 enum jvm_profile_bucket {
     PROFILE_GL, PROFILE_FINISH, PROFILE_X11, PROFILE_GC,

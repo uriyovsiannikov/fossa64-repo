@@ -4,8 +4,8 @@
 
 
 #include "jit.h"
-#ifdef OPEN_SILLICON
-#include "../../opensillicon/threads.h"
+#ifdef FOSSA64
+#include "../../fossa64/threads.h"
 #endif
 
 int minijvm_jit_enabled = JIT_ENABLE;
@@ -32,7 +32,7 @@ unsigned long minijvm_jit_compiled;
 //------------------------  declare ----------------------------
 
 static thread_suspend_check_func check_suspend;
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 static void jit_cooperative_pause(Runtime *runtime) {
     minijvm_cooperative_yield();
     check_suspend_and_pause(runtime);
@@ -1154,7 +1154,7 @@ void gen_jit_suspend_check_func() {
     struct sljit_jump *jump_suspended, *jump_out, *jump_to_interrupted, *jump_not_interrupted;
     struct sljit_label *label_out, *label_suspended, *label_not_interrupted, *label_interrupted;
     jump_suspended = sljit_emit_cmp(C, SLJIT_NOT_EQUAL, SLJIT_R1, 0, SLJIT_IMM, 0);
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     /* Keep the common loop backedge in machine code. Enter C only when
      * suspended or once every 256 backedges, as in the interpreter. */
     sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R1, 0, SLJIT_MEM1(SLJIT_R0),
@@ -1190,7 +1190,7 @@ void gen_jit_suspend_check_func() {
         label_not_interrupted = sljit_emit_label(C);
         sljit_emit_op1(C, SLJIT_MOV_P, SLJIT_R0, 0, SLJIT_MEM1(SLJIT_SP), sizeof(sljit_sw) * LOCAL_RUNTIME);
         sljit_emit_icall(C, SLJIT_CALL, SLJIT_RET(S32) | SLJIT_ARG1(UW), SLJIT_IMM, SLJIT_FUNC_OFFSET(
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
             jit_cooperative_pause
 #else
             check_suspend_and_pause
@@ -1205,7 +1205,7 @@ void gen_jit_suspend_check_func() {
     //
     sljit_set_label(jump_out, label_out);
     sljit_set_label(jump_suspended, label_suspended);
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     sljit_set_label(jump_periodic, label_suspended);
 #endif
     sljit_set_label(jump_to_interrupted, label_interrupted);

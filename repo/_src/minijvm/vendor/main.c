@@ -7,7 +7,7 @@
 
 #include "jvm_util.h"
 #include "jit.h"
-#include "../opensillicon/profile.h"
+#include "../fossa64/profile.h"
 #include <sys/mman.h>
 
 void reg_awt_native_lib(MiniJVM *jvm);
@@ -59,7 +59,7 @@ int main(int argc, char **argv)
         const char *option = argv[i++];
         if (!strcmp(option, "-Xint")) { minijvm_jit_enabled = 0; continue; }
         if (!strcmp(option, "-version")) {
-            puts("miniJVM 2021.12 for OpenSillicon (Java 8 bytecode, bundled class library)");
+            puts("miniJVM 2021.12 for Fossa64 (Java 8 bytecode, bundled class library)");
             return 0;
         }
         if (!strcmp(option, "-help") || !strcmp(option, "--help")) {
@@ -73,14 +73,19 @@ int main(int argc, char **argv)
             }
             continue;
         }
-        if (!strncmp(option, "-Dopensillicon.profile.log=", sizeof("-Dopensillicon.profile.log=")-1)) {
-            if (setenv("OPEN_SILLICON_JVM_PROFILE_LOG", option+sizeof("-Dopensillicon.profile.log=")-1, 1)) return 1;
+        const char *profile = NULL;
+        if (!strncmp(option, "-Dfossa64.profile", sizeof("-Dfossa64.profile") - 1))
+            profile = option + sizeof("-Dfossa64.profile") - 1;
+        else if (!strncmp(option, "-Dopensillicon.profile", sizeof("-Dopensillicon.profile") - 1))
+            profile = option + sizeof("-Dopensillicon.profile") - 1;
+        if (profile && !strncmp(profile, ".log=", 5)) {
+            if (setenv("FOSSA64_JVM_PROFILE_LOG", profile + 5, 1)) return 1;
         }
-        if (!strcmp(option, "-Dopensillicon.profile.methods=1")) {
-            if (setenv("OPEN_SILLICON_JVM_PROFILE_METHODS", "1", 1)) return 1;
+        if (profile && !strcmp(profile, ".methods=1")) {
+            if (setenv("FOSSA64_JVM_PROFILE_METHODS", "1", 1)) return 1;
         }
-        if (!strcmp(option, "-Dopensillicon.profile=1")) {
-            if (setenv("OPEN_SILLICON_JVM_PROFILE", "1", 1)) {
+        if (profile && !strcmp(profile, "=1")) {
+            if (setenv("FOSSA64_JVM_PROFILE", "1", 1)) {
                 perror("java: enabling profile");
                 return 1;
             }
@@ -143,7 +148,7 @@ int main(int argc, char **argv)
         fputs("java: could not initialize virtual machine\n", stderr);
         return 1;
     }
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     /* The native allocator maps slabs through the kernel. Waiting ten minutes
      * between collections retains terrain-generation garbage and makes later
      * allocations increasingly expensive, well before Java's heap is full. */

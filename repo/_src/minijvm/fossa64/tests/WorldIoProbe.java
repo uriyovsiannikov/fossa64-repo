@@ -223,7 +223,7 @@ public class WorldIoProbe implements Runnable {
         if (!renamed.renameTo(renamed)) throw new AssertionError("Same-path rename");
         FileOutputStream sentinel = new FileOutputStream(original);
         sentinel.write(42); sentinel.close();
-        if ("OpenSillicon".equals(System.getProperty("os.name")) &&
+        if ("Fossa64".equals(System.getProperty("os.name")) &&
                 (renamed.renameTo(original) || original.length() != 1 || !renamed.exists()))
             throw new AssertionError("Rename destination preservation");
         if (!original.delete() || !renamed.delete()) throw new AssertionError("Rename fixture cleanup");

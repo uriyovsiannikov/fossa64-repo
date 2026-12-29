@@ -80,7 +80,7 @@ extern "C" {
 #include <time.h>
 
 /* Platform specific includes */
-#if defined(OPEN_SILLICON)
+#if defined(FOSSA64)
   #include <sys/time.h>
 #elif defined(_TTHREAD_POSIX_)
   #include <sys/time.h>
@@ -192,7 +192,7 @@ typedef struct {
   int mAlreadyLocked;         /* TRUE if the mutex is already locked */
   int mRecursive;             /* TRUE if the mutex is recursive */
 } mtx_t;
-#elif defined(OPEN_SILLICON)
+#elif defined(FOSSA64)
 typedef struct { unsigned long owner; unsigned count; int recursive; } mtx_t;
 #else
 typedef pthread_mutex_t mtx_t;
@@ -255,7 +255,7 @@ typedef struct {
   unsigned int mWaitersCount;         /* Count of the number of waiters. */
   CRITICAL_SECTION mWaitersCountLock; /* Serialize access to mWaitersCount. */
 } cnd_t;
-#elif defined(OPEN_SILLICON)
+#elif defined(FOSSA64)
 typedef struct { unsigned unused; } cnd_t;
 #else
 typedef pthread_cond_t cnd_t;
@@ -322,7 +322,7 @@ int cnd_timedwait(cnd_t *cond, mtx_t *mtx, const struct timespec *ts);
 /* Thread */
 #if defined(_TTHREAD_WIN32_)
 typedef HANDLE thrd_t;
-#elif defined(OPEN_SILLICON)
+#elif defined(FOSSA64)
 typedef unsigned long thrd_t;
 #else
 typedef pthread_t thrd_t;
@@ -405,7 +405,7 @@ void thrd_yield(void);
 /* Thread local storage */
 #if defined(_TTHREAD_WIN32_)
 typedef DWORD tss_t;
-#elif defined(OPEN_SILLICON)
+#elif defined(FOSSA64)
 typedef unsigned tss_t;
 #else
 typedef pthread_key_t tss_t;

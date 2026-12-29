@@ -51,10 +51,12 @@ static uint64_t ticks(void) {
 }
 void jvm_profile_init(void) {
     output = stderr;
-    const char *v = getenv("OPEN_SILLICON_JVM_PROFILE");
+    const char *v = getenv("FOSSA64_JVM_PROFILE");
+    if (!v) v = getenv("OPEN_SILLICON_JVM_PROFILE");
     jvm_profile_enabled = 0;
     if (!v || strcmp(v, "1")) return;
-    const char *detail=getenv("OPEN_SILLICON_JVM_PROFILE_METHODS");
+    const char *detail=getenv("FOSSA64_JVM_PROFILE_METHODS");
+    if (!detail) detail = getenv("OPEN_SILLICON_JVM_PROFILE_METHODS");
     jvm_profile_methods=detail && !strcmp(detail,"1");
     unsigned a,b,c,d;
     if (__get_cpuid_max(0x80000000, 0) >= 0x80000007) {
@@ -63,7 +65,8 @@ void jvm_profile_init(void) {
     }
     epoch_ns = jvm_profile_now();
     epoch_ticks = last = ticks();
-    const char *path=getenv("OPEN_SILLICON_JVM_PROFILE_LOG");
+    const char *path=getenv("FOSSA64_JVM_PROFILE_LOG");
+    if (!path) path = getenv("OPEN_SILLICON_JVM_PROFILE_LOG");
     if (!path || !*path) path="/tmp/minijvm-profile.log";
     if (strcmp(path,"stderr")) {
         int fd=open(path,O_WRONLY|O_CREAT|O_TRUNC|O_NOFOLLOW|O_NONBLOCK,0600);

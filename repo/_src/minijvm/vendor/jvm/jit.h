@@ -17,7 +17,7 @@ extern "C" {
     #define JIT_ENABLE 01
 #endif
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 /* World creation calls expensive chunk routines only hundreds of times.
  * Compile before most of that first-world workload has already run. */
 #define JIT_COMPILE_EXEC_COUNT 64

@@ -17,7 +17,7 @@ int main(int argc, char **argv)
         return 1;
     }
     if (access("/usr/share/minijvm/lwjgl.jar", R_OK) != 0) {
-        fputs("minecraft: OpenSillicon LWJGL is missing; install minijvm\n", stderr);
+        fputs("minecraft: Fossa64 LWJGL is missing; install minijvm\n", stderr);
         return 1;
     }
     const char *home = getenv("HOME");
@@ -36,7 +36,7 @@ int main(int argc, char **argv)
     args[count++] = "/usr/bin/java";
     args[count++] = "-Xmx512m";
     args[count++] = property;
-    if (profile) args[count++] = "-Dopensillicon.profile=1";
+    if (profile) args[count++] = "-Dfossa64.profile=1";
     if (interpreted) args[count++] = "-Xint";
     args[count++] = "-cp";
     args[count++] = "/usr/share/minecraft/compat.jar:/usr/share/minijvm/lwjgl.jar:/usr/share/minecraft/client.jar:/usr/share/minecraft/lwjgl-2.9.0.jar:/usr/share/minecraft/lwjgl_util-2.9.0.jar:/usr/share/minecraft/jinput-2.0.5.jar:/usr/share/minecraft/jutils-1.0.0.jar";

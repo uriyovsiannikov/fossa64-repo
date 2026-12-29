@@ -888,7 +888,7 @@ s32 java_lang_System_currentTimeMillis(Runtime *runtime, JClass *clazz) {
 s32 java_lang_System_loadLibrary0(Runtime *runtime, JClass *clazz) {
     (void)clazz;
     Instance *exception = exception_create_str(JVM_EXCEPTION_UNSATISFIED_LINK, runtime,
-                                              "OpenSillicon has no native library loader");
+                                              "Fossa64 has no native library loader");
     push_ref(runtime->stack, exception);
     return RUNTIME_STATUS_EXCEPTION;
 }

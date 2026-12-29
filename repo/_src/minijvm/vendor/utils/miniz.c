@@ -3036,7 +3036,7 @@ static FILE *mz_freopen(const char *pPath, const char *pMode, FILE *pStream)
 #define MZ_FCLOSE fclose
 #define MZ_FREAD fread
 #define MZ_FWRITE fwrite
-#if defined(__STRICT_ANSI__) || defined(OPEN_SILLICON)
+#if defined(__STRICT_ANSI__) || defined(FOSSA64)
 #define MZ_FTELL64 ftell
 #define MZ_FSEEK64 fseek
 #else
@@ -5774,7 +5774,7 @@ mz_bool mz_zip_writer_init_from_reader_v2(mz_zip_archive *pZip, const char *pFil
             if (!pFilename)
                 return mz_zip_set_error(pZip, MZ_ZIP_INVALID_PARAMETER);
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
             /* Open a replacement before dropping the readable stream. */
             MZ_FILE *writable = MZ_FOPEN(pFilename, "r+b");
             if (!writable)

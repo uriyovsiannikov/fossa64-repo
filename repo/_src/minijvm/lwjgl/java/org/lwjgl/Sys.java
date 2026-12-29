@@ -4,7 +4,7 @@ public final class Sys {
     private Sys() {}
 
     public static String getVersion() {
-        return "OpenSillicon OSMesa";
+        return "Fossa64 OSMesa";
     }
 
     public static boolean openURL(String url) {

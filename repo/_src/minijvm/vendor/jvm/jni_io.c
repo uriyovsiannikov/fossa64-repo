@@ -6,8 +6,8 @@
 #include <fcntl.h>
 #include <string.h>   // NULL and possibly memcpy, memset
 #include "jvm.h"
-#ifdef OPEN_SILLICON
-#include "../../opensillicon/profile.h"
+#ifdef FOSSA64
+#include "../../fossa64/profile.h"
 #endif
 #include "garbage.h"
 #include "jvm_util.h"
@@ -47,7 +47,7 @@ Utf8String *getTmpDir() {
 
 
 s32 org_mini_fs_InnerFile_openFile(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Instance *name_arr = localvar_getRefer(runtime->localvar, 0);
@@ -67,7 +67,7 @@ s32 org_mini_fs_InnerFile_openFile(Runtime *runtime, JClass *clazz) {
 }
 
 static s32 open_random_file(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Instance *path = localvar_getRefer(runtime->localvar, 0);
@@ -85,7 +85,7 @@ static s32 open_random_file(Runtime *runtime, JClass *clazz) {
 }
 
 static s32 random_file_position(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     FILE *file = (void *) (intptr_t) localvar_getLong(runtime->localvar, 0);
@@ -94,7 +94,7 @@ static s32 random_file_position(Runtime *runtime, JClass *clazz) {
 }
 
 static s32 random_file_length(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     FILE *file = (void *) (intptr_t) localvar_getLong(runtime->localvar, 0);
@@ -109,7 +109,7 @@ static s32 random_file_length(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_closeFile(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Long2Double l2d;
@@ -128,7 +128,7 @@ s32 org_mini_fs_InnerFile_closeFile(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_read0(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Long2Double l2d;
@@ -154,7 +154,7 @@ s32 org_mini_fs_InnerFile_read0(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_write0(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Long2Double l2d;
@@ -183,7 +183,7 @@ s32 org_mini_fs_InnerFile_write0(Runtime *runtime, JClass *clazz) {
 /* Avoid one VM transition and one descriptor write per byte of a region
  * header. Keep each Java write visible immediately; no deferred write cache. */
 static s32 org_mini_fs_InnerRandomAccessFile_writeNumber0(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     FILE *fd=(FILE *)(intptr_t)localvar_getLong(runtime->localvar,0);
@@ -206,7 +206,7 @@ static s32 org_mini_fs_InnerRandomAccessFile_writeNumber0(Runtime *runtime, JCla
 }
 
 s32 org_mini_fs_InnerFile_readbuf(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     s32 pos = 0;
@@ -234,7 +234,7 @@ s32 org_mini_fs_InnerFile_readbuf(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_writebuf(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     s32 pos = 0;
@@ -262,7 +262,7 @@ s32 org_mini_fs_InnerFile_writebuf(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_seek0(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     s32 pos = 0;
@@ -286,7 +286,7 @@ s32 org_mini_fs_InnerFile_seek0(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_available0(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     s32 pos = 0;
@@ -311,7 +311,7 @@ s32 org_mini_fs_InnerFile_available0(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_setLength0(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     FILE *fd = (FILE *) (intptr_t) localvar_getLong(runtime->localvar, 0);
@@ -336,7 +336,7 @@ s32 org_mini_fs_InnerFile_setLength0(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_flush0(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Long2Double l2d;
@@ -355,7 +355,7 @@ s32 org_mini_fs_InnerFile_flush0(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_loadFS(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Instance *name_arr = localvar_getRefer(runtime->localvar, 0);
@@ -405,7 +405,7 @@ s32 org_mini_fs_InnerFile_loadFS(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_listDir(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Instance *name_arr = localvar_getRefer(runtime->localvar, 0);
@@ -458,7 +458,7 @@ s32 org_mini_fs_InnerFile_listDir(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_getcwd(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Instance *path_arr = localvar_getRefer(runtime->localvar, 0);
@@ -476,7 +476,7 @@ s32 org_mini_fs_InnerFile_getcwd(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_chmod(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Instance *path_arr = localvar_getRefer(runtime->localvar, 0);
@@ -495,13 +495,13 @@ s32 org_mini_fs_InnerFile_chmod(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_rename0(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Instance *old_arr = localvar_getRefer(runtime->localvar, 0);
     Instance *new_arr = localvar_getRefer(runtime->localvar, 1);
     if (old_arr && new_arr) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
         extern int minijvm_rename(const char *, const char *);
         s32 ret = minijvm_rename(old_arr->arr_body, new_arr->arr_body);
 #else
@@ -519,7 +519,7 @@ s32 org_mini_fs_InnerFile_rename0(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_getTmpDir(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Utf8String *tdir = getTmpDir();
@@ -538,7 +538,7 @@ s32 org_mini_fs_InnerFile_getTmpDir(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_mkdir0(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Instance *path_arr = localvar_getRefer(runtime->localvar, 0);
@@ -561,7 +561,7 @@ s32 org_mini_fs_InnerFile_mkdir0(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_getOS(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
 #if __JVM_OS_VS__ || __JVM_OS_MINGW__ || __JVM_OS_CYGWIN__
@@ -577,7 +577,7 @@ s32 org_mini_fs_InnerFile_getOS(Runtime *runtime, JClass *clazz) {
 }
 
 s32 org_mini_fs_InnerFile_delete0(Runtime *runtime, JClass *clazz) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_SCOPE(PROFILE_FILE);
 #endif
     Instance *path_arr = localvar_getRefer(runtime->localvar, 0);

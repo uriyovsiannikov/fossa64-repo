@@ -32,9 +32,9 @@ int main(void){
   if(child==0){
    char *jit[]={"java",
 #ifdef JIT_PROFILE_CHECK
-   "-Dopensillicon.profile=1",
+   "-Dfossa64.profile=1",
 #ifdef JIT_METHOD_PROFILE_CHECK
-   "-Dopensillicon.profile.methods=1",
+   "-Dfossa64.profile.methods=1",
 #endif
 #endif
    "-bootclasspath","/tmp/rt.jar","-cp","/tmp/probe.jar:/tmp/client.jar",
@@ -46,11 +46,11 @@ int main(void){
    0};
    char *interpreted[]={"java","-Xint",
 #ifdef JIT_PROFILE_CHECK
-   "-Dopensillicon.profile=1",
+   "-Dfossa64.profile=1",
 #ifdef JIT_METHOD_PROFILE_CHECK
-   "-Dopensillicon.profile.methods=1",
+   "-Dfossa64.profile.methods=1",
 #endif
-   "-Dopensillicon.profile.log=stderr",
+   "-Dfossa64.profile.log=stderr",
 #endif
    "-bootclasspath","/tmp/rt.jar","-cp","/tmp/probe.jar:/tmp/client.jar",
 #ifdef JIT_PROFILE_CHECK

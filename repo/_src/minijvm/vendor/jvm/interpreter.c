@@ -3,9 +3,9 @@
 #include "jvm.h"
 #include "jvm_util.h"
 #include "jit.h"
-#ifdef OPEN_SILLICON
-#include "../../opensillicon/profile.h"
-#include "../../opensillicon/threads.h"
+#ifdef FOSSA64
+#include "../../fossa64/profile.h"
+#include "../../fossa64/threads.h"
 #endif
 
 
@@ -469,11 +469,11 @@ static inline int _optimize_inline_setter(JClass *clazz, s32 cmrIdx, Runtime *ru
 
 
 s32 execute_method_impl(MethodInfo *method, Runtime *pruntime) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     PROFILE_METHOD_SCOPE(method_profile, method);
 #endif
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     CodeAttribute *getter_code=method->converted_code;
     if(minijvm_jit_enabled && getter_code && getter_code->jit.getter &&
         !pruntime->jvm->jdwp_enable) {
@@ -582,11 +582,11 @@ s32 execute_method_impl(MethodInfo *method, Runtime *pruntime) {
 
             if (minijvm_jit_enabled && ca->jit.state == JIT_GEN_SUCCESS) {
                 //jvm_printf("jit call %s.%s()\n", method->_this_class->name->data, method->name->data);
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
                 { PROFILE_DETAIL_SCOPE(PROFILE_JIT);
 #endif
                 ret = ca->jit.func(method, runtime);
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
                 }
 #endif
                 if (!ret) {
@@ -618,11 +618,11 @@ s32 execute_method_impl(MethodInfo *method, Runtime *pruntime) {
                         spin_lock(&ca->compile_lock);
                         if (ca->jit.state == JIT_GEN_UNKNOW) {//re test
                             //jvm_printf("enter jit %s.%s()\n", utf8_cstr(method->_this_class->name), utf8_cstr(method->name));
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
                             { PROFILE_SCOPE(PROFILE_COMPILE);
 #endif
                             construct_jit(method, runtime);
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
                             }
 #endif
                         }
@@ -630,7 +630,7 @@ s32 execute_method_impl(MethodInfo *method, Runtime *pruntime) {
                     }
                 }
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
                 PROFILE_DETAIL_SCOPE(PROFILE_INTERP);
 #endif
                 thrd_info = runtime->thrd_info;
