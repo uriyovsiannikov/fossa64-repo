@@ -10,7 +10,6 @@
 #include "profile.h"
 
 enum { STACK_SIZE = 2 * 1024 * 1024, TLS_KEYS = 16, PAGE = 4096 };
-#define MAP_FAILED ((void *)-1)
 enum state { READY, WAITING, FINISHED };
 struct fiber {
 	struct jvm_profile_scope *profile;
