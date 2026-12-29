@@ -6,8 +6,8 @@ import re
 import sys
 
 
-ROOT = Path(__file__).resolve().parents[4]
-SOURCE_ROOT = ROOT / "src/tools/pkg/repo/_src"
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE_ROOT = ROOT / "ports"
 IDENTIFIER = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.+\-]*$")
 DESCRIPTION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.,:+\-]*$")
 
@@ -38,11 +38,11 @@ def main() -> None:
     if package_dir.exists():
         fail(f"{package_dir.relative_to(ROOT)} already exists; leaving it untouched")
 
-    makefile = f'''ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../../../../..)
+    makefile = f'''ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)
 NAME := {name}
 VERSION := {version}
 DESCRIPTION := {description}
-STAGE := $(ROOT)/src/build/pkg/{name}-stage
+STAGE := $(ROOT)/build/pkg/{name}-stage
 
 .DEFAULT_GOAL := all
 .PHONY: all clean
@@ -82,7 +82,7 @@ provided staging directory. The package manager accepts regular files under
 Build and publish this package from the repository root:
 
 ```sh
-make -C src/tools/pkg/repo/_src/{name}
+make -C ports/{name}
 make pkg-publish PKGS={name}
 ```
 '''
