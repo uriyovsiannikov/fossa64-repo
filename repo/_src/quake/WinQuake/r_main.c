@@ -875,7 +875,7 @@ R_EdgeDrawing
 */
 void R_EdgeDrawing (void)
 {
-	/* These frame buffers exceed the OpenSillicon user stack. */
+	/* These frame buffers exceed the Fossa64 user stack. */
 	static edge_t	ledges[NUMSTACKEDGES +
 				((CACHE_SIZE - 1) / sizeof(edge_t)) + 1];
 	static surf_t	lsurfs[NUMSTACKSURFACES +

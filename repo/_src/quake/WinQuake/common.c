@@ -1655,7 +1655,7 @@ pack_t *COM_LoadPackFile (char *packfile)
 
 	newfiles = Hunk_AllocName (numpackfiles * sizeof(packfile_t), "packfile");
 
-	/* A full pack directory exceeds the OpenSillicon user stack. */
+	/* A full pack directory exceeds the Fossa64 user stack. */
 	info = malloc (header.dirlen);
 	if (!info)
 		Sys_Error ("could not allocate pack directory");

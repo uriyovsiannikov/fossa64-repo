@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
-#ifndef QUAKE_OPENSILLICON_FORMAT_H
-#define QUAKE_OPENSILLICON_FORMAT_H
+#ifndef QUAKE_FOSSA64_FORMAT_H
+#define QUAKE_FOSSA64_FORMAT_H
 
 #include <stdio.h>
 #include "stb_sprintf.h"
