@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boot OpenSillicon and exercise ssh startup and Ed25519 key generation."""
+"""Boot Fossa64 and exercise ssh startup and Ed25519 key generation."""
 from pathlib import Path
 import os
 import pwd
@@ -89,7 +89,7 @@ try:
             or 'SSH_TEST_REJECTED_HOST_KEY' not in text or 'SSH_TEST_AGENT_PASS' not in text
             or 'SSH_SERVER_CONFIG_PASS' not in text):
         raise SystemExit('OpenSSH smoke check failed: '+str(log))
-    if (host/'uploaded.txt').read_text() != 'OpenSillicon SCP transfer\n':
+    if (host/'uploaded.txt').read_text() != 'Fossa64 SCP transfer\n':
         raise SystemExit('SCP transfer content mismatch')
 finally:
     qemu.terminate()

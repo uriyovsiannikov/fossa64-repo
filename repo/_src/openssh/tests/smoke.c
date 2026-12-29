@@ -38,7 +38,7 @@ int main(void)
  FILE *file = fopen("/tmp/destination", "r");
  if (!file || !fgets(destination, sizeof destination, file) || fclose(file)) return 3;
  file = fopen("/tmp/upload", "w");
- if (!file || fputs("OpenSillicon SCP transfer\n", file) == EOF || fclose(file)) return 4;
+ if (!file || fputs("Fossa64 SCP transfer\n", file) == EOF || fclose(file)) return 4;
  install("/tmp/ssh", ssh_start, ssh_end); install("/tmp/ssh-keygen", keygen_start, keygen_end);
  install("/tmp/clientkey", clientkey_start, clientkey_end); chmod("/tmp/clientkey", 0600);
  install("/tmp/bad_hosts", badhosts_start, badhosts_end); install("/tmp/bad_config", badconfig_start, badconfig_end);

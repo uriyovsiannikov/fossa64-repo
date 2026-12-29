@@ -1,4 +1,4 @@
-/* OpenSillicon currently exposes poll(2), but not the ppoll syscall. */
+/* Fossa64 currently exposes poll(2), but not the ppoll syscall. */
 #include <errno.h>
 #include <limits.h>
 #include <poll.h>
