@@ -1,4 +1,4 @@
-/* OpenSillicon graphical session supervisor. */
+/* Fossa64 graphical session supervisor. */
 #include "abi/ioctl.h"
 #include "abi/process_info.h"
 #include <errno.h>
@@ -98,7 +98,7 @@ static int stop_xfce_clients(pid_t server)
 	struct os_process_info processes[OS_PROCESS_INFO_MAX];
 	uint64_t parent = getpid();
 	int error = 0;
-	/* On OpenSillicon, orphaned children are adopted by their grandparent.
+	/* On Fossa64, orphaned children are adopted by their grandparent.
 	 * Reap the D-Bus runner's remaining descendants before closing X. */
 	for (;;) {
 		size_t size = sizeof(processes);
