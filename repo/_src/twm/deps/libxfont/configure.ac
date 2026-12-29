@@ -120,7 +120,7 @@ AC_DEFINE(X_GZIP_FONT_COMPRESSION,1,[Support gzip for bitmap fonts])
 X_GZIP_FONT_COMPRESSION=1
 AC_SUBST(X_GZIP_FONT_COMPRESSION)
 dnl The font loader uses zlib's streaming inflate API directly. It does not use
-dnl the gz* file API, which OpenSillicon's minimal zlib subset omits.
+dnl the gz* file API, which Fossa64's minimal zlib subset omits.
 AC_CHECK_LIB(z, inflateInit2_, [Z_LIBS=-lz], AC_MSG_ERROR([*** zlib is required]))
 
 AC_ARG_WITH(bzip2,

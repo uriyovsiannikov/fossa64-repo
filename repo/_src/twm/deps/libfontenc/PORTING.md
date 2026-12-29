@@ -1,11 +1,11 @@
-# OpenSillicon libfontenc port
+# Fossa64 libfontenc port
 
 This is the libfontenc 1.1.8 source release from X.Org. It supplies the
 built-in encoding maps and the encoding-file parser required by libXfont.
 Build it with `make libfontenc-build`; the target archive is
 `build/libfontenc/libfontenc.a`.
 
-The parser uses OpenSillicon's `stdio` VFS calls and reads plain encoding
+The parser uses Fossa64's `stdio` VFS calls and reads plain encoding
 files. Gzip-compressed encoding files are not supported because libc does
 not currently provide zlib's `gz*` file interface. The default encoding
 directory is `/usr/share/fonts/encodings`; `FONT_ENCODINGS_DIRECTORY` can

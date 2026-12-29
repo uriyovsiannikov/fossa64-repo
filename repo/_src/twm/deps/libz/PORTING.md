@@ -1,11 +1,11 @@
-# OpenSillicon zlib subset
+# Fossa64 zlib subset
 
 These files are from the upstream zlib `v1.3.2` release. The source archive
 used was GitHub's `madler/zlib` tag archive, SHA-256
 `b99a0b86c0ba9360ec7e78c4f1e43b1cbdf1e6936c8fa0f6835c0cd694a495a1`.
 The upstream license is in `LICENSE`.
 
-OpenSillicon builds the inflate, checksum, and utility sources into the static
+Fossa64 builds the inflate, checksum, and utility sources into the static
 `build/libz/libz.a` archive with `make libz-build`. This subset provides the
 `inflateInit2`, `inflate`, and `inflateEnd` API used by libXfont's builtin PCF
 font decompressor. It uses libc `malloc/calloc/free` for zlib's default
