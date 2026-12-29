@@ -235,7 +235,7 @@ static void handle_client(int client)
 }
 int main(int argc, char **argv)
 {
-	const char *repo = "src/tools/pkg/repo", *bind_address = "127.0.0.1";
+	const char *repo = "repo", *bind_address = "127.0.0.1";
 	unsigned long port = 8080;
 	const char *cert = NULL, *key = NULL;
 	for (int i = 1; i < argc; i++) {

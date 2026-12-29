@@ -10,9 +10,9 @@ import urllib.request
 import uuid
 
 
-ROOT = Path(__file__).resolve().parents[4]
-ARCHIVES = ROOT / "src/tools/pkg/repo/_pkges"
-PORTS = ROOT / "src/tools/pkg/repo/_src"
+ROOT = Path(__file__).resolve().parents[1]
+ARCHIVES = ROOT / "repo/_pkges"
+PORTS = ROOT / "ports"
 REMOTE_BASE = "/opt/fossa64-pkg"
 NAME_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.+\-]*$")
 PORT_ALIASES = {"openssh-client": "openssh"}
