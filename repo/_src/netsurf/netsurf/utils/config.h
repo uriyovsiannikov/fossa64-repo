@@ -71,7 +71,7 @@ char *strcasestr(const char *haystack, const char *needle);
 #define HAVE_STRFTIME
 #endif
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 #undef HAVE_STRPTIME
 #endif
 
@@ -170,7 +170,7 @@ char *realpath(const char *path, char *resolved_path);
 #define HAVE_EXECINFO
 #endif
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 /* Anonymous mappings are supported; mapping a file into memory is not. */
 #undef HAVE_MMAP
 #undef HAVE_INETPTON

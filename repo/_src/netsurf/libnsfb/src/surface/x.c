@@ -14,7 +14,7 @@
 #include <sys/select.h>
 #include <string.h>
 
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #endif
@@ -600,7 +600,7 @@ find_format(xcb_connection_t * c, uint8_t depth, uint8_t bpp)
 static xcb_image_t *
 create_shm_image(xstate_t *xstate, int width, int height, int bpp)
 {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     /* Native shared mappings do not expose the SysV SHM protocol. */
     (void)xstate; (void)width; (void)height; (void)bpp;
     return NULL;

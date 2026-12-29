@@ -16,7 +16,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#if defined(OPEN_SILLICON) || (defined(_POSIX_TIMERS) && (_POSIX_TIMERS > 0) && (defined _POSIX_MONOTONIC_CLOCK)) || defined(__OpenBSD__)
+#if defined(FOSSA64) || (defined(_POSIX_TIMERS) && (_POSIX_TIMERS > 0) && (defined _POSIX_MONOTONIC_CLOCK)) || defined(__OpenBSD__)
 #include <time.h>
 #elif defined(__riscos)
 #include <oslib/os.h>
@@ -41,7 +41,7 @@ nsuerror nsu_getmonotonic_ms(uint64_t *current_out)
     uint64_t current;
     static uint64_t prev = 0; /* previous time so we never go backwards */
 
-#if defined(OPEN_SILLICON) || (defined(_POSIX_TIMERS) && (_POSIX_TIMERS > 0) && (defined _POSIX_MONOTONIC_CLOCK)) || defined(__OpenBSD__)
+#if defined(FOSSA64) || (defined(_POSIX_TIMERS) && (_POSIX_TIMERS > 0) && (defined _POSIX_MONOTONIC_CLOCK)) || defined(__OpenBSD__)
     struct timespec tp;
 
     clock_gettime(CLOCK_MONOTONIC, &tp);

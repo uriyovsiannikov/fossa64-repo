@@ -49,7 +49,7 @@ writeRandomBytes_dev_urandom(void *target, size_t count) {
   int success = false; /* full count bytes written? */
   size_t bytesWrittenTotal = 0;
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
   const int fd = open("/dev/urandom", O_RDONLY);
 #else
   const int fd = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
@@ -57,7 +57,7 @@ writeRandomBytes_dev_urandom(void *target, size_t count) {
   if (fd < 0) {
     return false;
   }
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
   if (fcntl(fd, F_SETFD, FD_CLOEXEC) < 0) {
     close(fd);
     return false;

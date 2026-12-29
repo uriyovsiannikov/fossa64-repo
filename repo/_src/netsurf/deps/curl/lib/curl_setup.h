@@ -876,7 +876,7 @@ struct timeval {
  * If we have the MSG_NOSIGNAL define, make sure we use
  * it as the fourth argument of function send()
  */
-#if defined(MSG_NOSIGNAL) && !defined(OPEN_SILLICON)
+#if defined(MSG_NOSIGNAL) && !defined(FOSSA64)
 #define SEND_4TH_ARG MSG_NOSIGNAL
 #else
 #define SEND_4TH_ARG 0
