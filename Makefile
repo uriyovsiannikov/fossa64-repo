@@ -3,8 +3,8 @@
 -include local.mk
 FOSSA64_SRC ?= ../fossa64
 OS := $(abspath $(FOSSA64_SRC))
-export FOSSA64_SRC := $(OS)
-export FOSSA64_REPO := $(CURDIR)
+override export FOSSA64_SRC := $(OS)
+override export FOSSA64_REPO := $(CURDIR)
 BUILD_DIR := build
 ARCHIVES := repo/_pkges
 HOST_CC ?= cc
