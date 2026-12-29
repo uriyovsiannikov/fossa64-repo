@@ -8,7 +8,7 @@
 //     cannot report detectable auto repeat, matching releases are filtered out
 //     so that Doom keeps seeing a held key.
 //
-// build with DOOMGENERIC_RESX/DOOMGENERIC_RESY set (see src/user/Makefile)
+// mk/ports.mk sets DOOMGENERIC_RESX and DOOMGENERIC_RESY
 
 #include "doomkeys.h"
 #include "doomgeneric.h"
