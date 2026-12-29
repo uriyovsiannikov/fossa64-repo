@@ -15357,7 +15357,7 @@ printf "%s\n" "#define HAVE_VISIBILITY $HAVE_VISIBILITY" >>confdefs.h
 
 ac_config_headers="$ac_config_headers config.h"
 
-ac_config_files="$ac_config_files Makefile src/Makefile src/modules/Makefile src/modules/loaders/Makefile README"
+ac_config_files="$ac_config_files Makefile src/Makefile src/modules/Makefile src/modules/loaders/Makefile"
 
 ac_config_commands="$ac_config_commands default"
 
@@ -16401,7 +16401,6 @@ do
     "src/Makefile") CONFIG_FILES="$CONFIG_FILES src/Makefile" ;;
     "src/modules/Makefile") CONFIG_FILES="$CONFIG_FILES src/modules/Makefile" ;;
     "src/modules/loaders/Makefile") CONFIG_FILES="$CONFIG_FILES src/modules/loaders/Makefile" ;;
-    "README") CONFIG_FILES="$CONFIG_FILES README" ;;
     "default") CONFIG_COMMANDS="$CONFIG_COMMANDS default" ;;
 
   *) as_fn_error $? "invalid argument: '$ac_config_target'" "$LINENO" 5;;

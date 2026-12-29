@@ -375,13 +375,12 @@ $(BUILD_DIR)/nano/nano: $(NANO_SOURCES) $(NANO_DIR)/build.sh $(NCURSES_ARCHIVE) 
 	sh $(NANO_DIR)/build.sh
 
 $(ARCHIVES)/nano-9.3.1.spkg: $(BUILD_DIR)/nano/nano \
-		$(NANO_DIR)/upstream/README.md $(NANO_DIR)/GPL-3.0.txt $(NANO_NCURSES_COPYING) \
+		$(NANO_DIR)/GPL-3.0.txt $(NANO_NCURSES_COPYING) \
 		$(BUILD_DIR)/pkg/pkg-build
 	rm -rf $(NANO_STAGE)
 	install -D -m 755 $(BUILD_DIR)/nano/nano $(NANO_STAGE)/usr/bin/nano
 	install -D -m 644 $(NANO_DIR)/GPL-3.0.txt $(NANO_STAGE)/usr/share/licenses/nano/GPL-3.0.txt
 	install -D -m 644 $(NANO_NCURSES_COPYING) $(NANO_STAGE)/usr/share/licenses/nano/ncurses-COPYING
-	install -D -m 644 $(NANO_DIR)/upstream/README.md $(NANO_STAGE)/usr/share/doc/nano/README.md
 	$(BUILD_DIR)/pkg/pkg-build nano 9.3.1 $(NANO_STAGE) $@ 'GNU nano text editor for Fossa64'
 
 HTOP_DIR := ports/htop
@@ -397,13 +396,12 @@ $(BUILD_DIR)/htop/htop: $(HTOP_SOURCES) $(HTOP_DIR)/build.sh $(NCURSES_ARCHIVE) 
 	sh $(HTOP_DIR)/build.sh
 
 $(ARCHIVES)/htop-3.5.3.1.spkg: $(BUILD_DIR)/htop/htop \
-		$(HTOP_DIR)/README.md $(HTOP_DIR)/upstream/COPYING \
+		$(HTOP_DIR)/upstream/COPYING \
 		$(HTOP_NCURSES_COPYING) $(BUILD_DIR)/pkg/pkg-build
 	rm -rf $(HTOP_STAGE)
 	install -D -m 755 $(BUILD_DIR)/htop/htop $(HTOP_STAGE)/usr/bin/htop
 	install -D -m 644 $(HTOP_DIR)/upstream/COPYING $(HTOP_STAGE)/usr/share/licenses/htop/COPYING
 	install -D -m 644 $(HTOP_NCURSES_COPYING) $(HTOP_STAGE)/usr/share/licenses/htop/ncurses-COPYING
-	install -D -m 644 $(HTOP_DIR)/README.md $(HTOP_STAGE)/usr/share/doc/htop/README.md
 	$(BUILD_DIR)/pkg/pkg-build htop 3.5.3.1 $(HTOP_STAGE) $@ 'Interactive process viewer for Fossa64'
 
 QUAKE_DIR := ports/quake

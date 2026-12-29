@@ -1,7 +1,7 @@
 # Source archives
 
-Downloaded over HTTPS from the upstream release sites. Local platform edits
-are described in README.md. Original licenses are retained in each tree.
+Downloaded over HTTPS from the upstream release sites.
+Original licenses are retained in each tree.
 
 | Component | Version | Archive | SHA-256 |
 | --- | --- | --- | --- |

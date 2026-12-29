@@ -104,7 +104,7 @@ am__CONFIG_DISTCLEAN_FILES = config.status config.cache config.log \
  configure.lineno config.status.lineno
 mkinstalldirs = $(install_sh) -d
 CONFIG_HEADER = config.h
-CONFIG_CLEAN_FILES = README
+CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
@@ -160,7 +160,7 @@ am__define_uniq_tagged_files = \
     if test -f "$$i"; then echo $$i; else echo $(srcdir)/$$i; fi; \
   done | $(am__uniquify_input)`
 DIST_SUBDIRS = $(SUBDIRS)
-am__DIST_COMMON = $(srcdir)/Makefile.in $(srcdir)/README.in \
+am__DIST_COMMON = $(srcdir)/Makefile.in \
 	$(srcdir)/config.h.in AUTHORS COPYING ChangeLog INSTALL \
 	compile config.guess config.sub depcomp install-sh ltmain.sh \
 	missing
@@ -350,7 +350,6 @@ MAINTAINERCLEANFILES = Makefile.in aclocal.m4 compile \
 		       m4/*.m4
 
 EXTRA_DIST = AUTHORS COPYING COPYING-PLAIN COPYING.loader_xcf \
-	README.in README \
 	$(PACKAGE).spec.in
 
 RPR_DEV = `echo -n "1.%(date '+%y%m%d').git"; git rev-parse --short=8 HEAD`
@@ -409,8 +408,6 @@ $(srcdir)/config.h.in:  $(am__configure_deps)
 
 distclean-hdr:
 	-rm -f config.h stamp-h1
-README: $(top_builddir)/config.status $(srcdir)/README.in
-	cd $(top_builddir) && $(SHELL) ./config.status $@
 
 mostlyclean-libtool:
 	-rm -f *.lo

@@ -67,7 +67,6 @@ Makefile
 src/Makefile
 src/modules/Makefile
 src/modules/loaders/Makefile
-README
 ])
 AC_CONFIG_COMMANDS([default],[
 ],[])

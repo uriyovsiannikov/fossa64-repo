@@ -13,7 +13,6 @@ MAINTAINERCLEANFILES = Makefile.in aclocal.m4 compile \
 		       m4/*.m4
 
 EXTRA_DIST = AUTHORS COPYING COPYING-PLAIN COPYING.loader_xcf \
-	README.in README \
 	$(PACKAGE).spec.in
 
 

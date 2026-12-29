@@ -1,5 +1,5 @@
 #!/bin/sh
-# experimental build only; see README.md before use
+# experimental build only
 set -eu
 root=$FOSSA64_REPO
 os=$FOSSA64_SRC

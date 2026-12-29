@@ -24601,7 +24601,7 @@ VERSION_MICRO=`echo $VERSION | awk -F. '{print $3}'`
 
 ac_config_headers="$ac_config_headers config.h"
 
-ac_config_files="$ac_config_files Makefile imlib2.pc src/Makefile src/lib/Makefile src/lib/Imlib2.h src/bin/Makefile src/modules/Makefile src/modules/filters/Makefile src/modules/loaders/Makefile test/Makefile data/Makefile data/fonts/Makefile data/images/Makefile doc/Makefile doc/Doxyfile doc/imlib2_intro.dox README"
+ac_config_files="$ac_config_files Makefile imlib2.pc src/Makefile src/lib/Makefile src/lib/Imlib2.h src/bin/Makefile src/modules/Makefile src/modules/filters/Makefile src/modules/loaders/Makefile test/Makefile data/Makefile data/fonts/Makefile data/images/Makefile doc/Makefile doc/Doxyfile doc/imlib2_intro.dox"
 
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure
@@ -25861,7 +25861,6 @@ do
     "doc/Makefile") CONFIG_FILES="$CONFIG_FILES doc/Makefile" ;;
     "doc/Doxyfile") CONFIG_FILES="$CONFIG_FILES doc/Doxyfile" ;;
     "doc/imlib2_intro.dox") CONFIG_FILES="$CONFIG_FILES doc/imlib2_intro.dox" ;;
-    "README") CONFIG_FILES="$CONFIG_FILES README" ;;
 
   *) as_fn_error $? "invalid argument: '$ac_config_target'" "$LINENO" 5;;
   esac

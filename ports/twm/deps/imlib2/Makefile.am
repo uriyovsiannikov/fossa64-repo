@@ -19,7 +19,6 @@ MAINTAINERCLEANFILES = aclocal.m4 compile \
 		       imlib2_docs.tar.gz
 
 EXTRA_DIST = AUTHORS COPYING COPYING-PLAIN \
-	     README.in README \
 	     third-party/uscaler.h \
 	     $(PACKAGE).pc.in \
 	     $(PACKAGE).spec.in

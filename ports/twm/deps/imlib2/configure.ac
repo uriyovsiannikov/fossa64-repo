@@ -341,7 +341,6 @@ data/images/Makefile
 doc/Makefile
 doc/Doxyfile
 doc/imlib2_intro.dox
-README
 ])
 AC_OUTPUT
 
