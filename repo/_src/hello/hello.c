@@ -2,5 +2,5 @@
 
 int main(void)
 {
-	return puts("Hello from OpenSillicon!") < 0;
+	return puts("Hello from Fossa64!") < 0;
 }
