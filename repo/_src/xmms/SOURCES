@@ -8,4 +8,4 @@ GTK+ 1.2.10 (LGPL-2.0-or-later)
 https://download.gnome.org/sources/gtk+/1.2/gtk+-1.2.10.tar.gz
 SHA256 3fb843ea671c89b909fd145fa09fd2276af3312e58cbab29ed1c93b462108c34
 config.sub/config.guess replaced with GNU Automake 1.18 host copies for x86-64.
-Local compatibility changes are in the source files and opensillicon/.
+Local compatibility changes are in the source files and fossa64/.

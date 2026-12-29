@@ -77,7 +77,7 @@ static struct wave_file *wav_file = NULL;
 static pthread_t decode_thread;
 static gboolean audio_error = FALSE;
 
-InputPlugin *opensillicon_wav_plugin(void)
+InputPlugin *fossa64_wav_plugin(void)
 {
 	wav_ip.description = g_strdup_printf(_("Wave Player %s"), VERSION);
 	return &wav_ip;

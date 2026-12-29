@@ -129,8 +129,8 @@ static int output_time(void) {
   return origin + i.played_bytes / 192;
 }
 static int written_time(void) { return origin + count / 192; }
-OutputPlugin *opensillicon_output_plugin(void) {
-  static OutputPlugin p = {.description = "OpenSillicon HDA PCM",
+OutputPlugin *fossa64_output_plugin(void) {
+  static OutputPlugin p = {.description = "Fossa64 HDA PCM",
                            .get_volume = get_volume,
                            .set_volume = set_volume,
                            .open_audio = open_audio,

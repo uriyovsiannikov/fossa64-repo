@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+root=${FOSSA64_ROOT:?}
+for arg do case "$arg" in *.S)exec gcc -fno-pie -fno-pic -mno-red-zone "$@";; esac;done
+compile=false
+for arg do case "$arg" in -c|-E|-S)compile=true;; esac;done
+if "$compile";then
+ exec gcc -std=gnu99 -Wno-implicit-int -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types -O2 -fgnu89-inline -fno-strict-aliasing -ffreestanding -fno-builtin -fno-pie -fno-pic -fno-stack-protector -mno-red-zone -nostdinc -I"$root/src/tools/pkg/repo/_src/xmms/fossa64/include" -include pthread.h -I"$root/src/build/musl/sysroot/include" -I"$root/src/include" -I"$root/src/tools/pkg/repo/_src/xmms/upstream" -DM_SQRT2=1.41421356237309504880 -include sys/select.h -DFILENAME_MAX=4096 -DFOSSA64 -I"$root/src/tools/pkg/repo/_src/xmms/fossa64/include" -idirafter /usr/include -isystem "$(gcc -print-file-name=include)" "$@"
+fi
+exec gcc -std=gnu99 -Wno-implicit-int -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types -ffreestanding -fno-builtin -fno-pie -fno-pic -nostdinc -I"$root/src/tools/pkg/repo/_src/xmms/fossa64/include" -include pthread.h -I"$root/src/build/musl/sysroot/include" -I"$root/src/include" -I"$root/src/tools/pkg/repo/_src/xmms/upstream" -DM_SQRT2=1.41421356237309504880 -include sys/select.h -DFILENAME_MAX=4096 -DFOSSA64 -I"$root/src/tools/pkg/repo/_src/xmms/fossa64/include" -idirafter /usr/include -isystem "$(gcc -print-file-name=include)" $(cat "$root/src/mk/dynamic.flags") -no-pie "$root/src/build/musl/sysroot/lib/Scrt1.o" "$@" -Wl,--start-group "$root/src/build/musl/sysroot/lib/libc.so.1" -lgcc -Wl,--end-group

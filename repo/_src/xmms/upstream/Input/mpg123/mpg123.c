@@ -1177,7 +1177,7 @@ InputPlugin mpg123_ip =
 	NULL
 };
 
-InputPlugin *opensillicon_mpg_plugin(void)
+InputPlugin *fossa64_mpg_plugin(void)
 {
 	mpg123_ip.description =
 		g_strdup_printf(_("MPEG Layer 1/2/3 Player %s"), VERSION);

@@ -214,9 +214,9 @@ void init_plugins(void)
 
 }
 
-extern InputPlugin *opensillicon_wav_plugin(void);
-extern InputPlugin *opensillicon_mpg_plugin(void);
-extern OutputPlugin *opensillicon_output_plugin(void);
+extern InputPlugin *fossa64_wav_plugin(void);
+extern InputPlugin *fossa64_mpg_plugin(void);
+extern OutputPlugin *fossa64_output_plugin(void);
 static void* open_dynamic_lib(char *filename) {
  if(strstr(filename,"wav"))return (void*)1;
  if(strstr(filename,"mpg"))return (void*)2;
@@ -225,8 +225,8 @@ static void* open_dynamic_lib(char *filename) {
 }
 static void close_dynamic_lib(void *handle){(void)handle;}
 static void* find_dynamic_symbol(void *handle,char *symbol){
- if(!strcmp(symbol,"get_iplugin_info"))return handle==(void*)1?opensillicon_wav_plugin:handle==(void*)2?opensillicon_mpg_plugin:NULL;
- if(!strcmp(symbol,"get_oplugin_info")&&handle==(void*)3)return opensillicon_output_plugin;
+ if(!strcmp(symbol,"get_iplugin_info"))return handle==(void*)1?fossa64_wav_plugin:handle==(void*)2?fossa64_mpg_plugin:NULL;
+ if(!strcmp(symbol,"get_oplugin_info")&&handle==(void*)3)return fossa64_output_plugin;
  return NULL;
 }
 static void dynamic_lib_error(void){fprintf(stderr,"xmms: plugin not linked in this build\n");}
