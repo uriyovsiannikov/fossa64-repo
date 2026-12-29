@@ -30,7 +30,7 @@ cd "$out"
 # GCC can still search its own installation prefix with --sysroot.
 # The target has no libmd or libbsd, so use upstream's bundled fallback.
 ac_cv_search_SHA256Update=no \
-CC="$cc" CFLAGS="-O2 -mno-red-zone -fno-stack-protector -fPIC -U__linux__ -DFOSSA64 -DOPEN_SILLICON -DNO_SA_RESTART -nostdinc -isystem $root/src/build/musl/sysroot/include -isystem $root/src/tools/pkg/repo/_src/twm/deps/libz -isystem $($cc -print-file-name=include)" \
+CC="$cc" CFLAGS="-O2 -mno-red-zone -fno-stack-protector -fPIC -U__linux__ -DFOSSA64 -DNO_SA_RESTART -nostdinc -isystem $root/src/build/musl/sysroot/include -isystem $root/src/tools/pkg/repo/_src/twm/deps/libz -isystem $($cc -print-file-name=include)" \
 LDFLAGS="--sysroot=$root/src/build/musl/sysroot $dynamic_flags -pie $root/src/build/musl/sysroot/lib/Scrt1.o $out/fossa64-ppoll.o -L$root/src/build/libz -L$root/src/build/musl/sysroot/lib" \
 LIBS='-l:libc.so.1 -lgcc' ./configure --srcdir="$src" --build=x86_64-pc-linux-gnu --host=x86_64-unknown-none --prefix=/usr --sysconfdir=/etc/ssh --libexecdir=/usr/libexec --without-openssl --without-pam --without-hardening --without-zlib-version-check --disable-pkcs11 --disable-security-key > configure.log 2>&1 || { tail -40 configure.log; exit 1; }
 make clean > clean.log 2>&1
