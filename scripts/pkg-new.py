@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a starter recipe for an OpenSillicon package."""
+"""Create a starter recipe for a Fossa64 package."""
 
 from pathlib import Path
 import re
