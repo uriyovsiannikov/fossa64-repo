@@ -13,6 +13,7 @@
 
 static char (*files)[PKG_PATH_SIZE];
 static size_t count, capacity;
+static size_t archive_size = PKG_HEADER_SIZE;
 static int collect(const char *stage, const char *relative)
 {
 	char path[1024];
@@ -26,6 +27,13 @@ static int collect(const char *stage, const char *relative)
 		if (count == PKG_MAX_FILES || !pkg_path(relative) ||
 		    (st.st_mode & 07000))
 			return -1;
+		// Check the representable length before allocating or reading a payload.
+		if (st.st_size < 0 || PKG_MAX_SIZE - archive_size < PKG_ENTRY_SIZE ||
+		    (uint64_t)st.st_size > PKG_MAX_SIZE - archive_size - PKG_ENTRY_SIZE) {
+			fprintf(stderr, "pkg-build: archive too large at %s\n", path);
+			return -1;
+		}
+		archive_size += PKG_ENTRY_SIZE + (size_t)st.st_size;
 		if (count == capacity) {
 			size_t next = capacity ? capacity * 2 : 16;
 			if (next > PKG_MAX_FILES)
@@ -88,7 +96,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 	qsort(files, count, sizeof(files[0]), compare);
-	uint8_t *archive = calloc(1, PKG_MAX_SIZE);
+	uint8_t *archive = calloc(1, archive_size);
 	if (!archive) {
 		free(files);
 		return 1;
@@ -107,10 +115,12 @@ int main(int argc, char **argv)
 		if (path_length < 0 || (size_t)path_length >= sizeof(path))
 			goto done;
 		size_t size;
-		uint8_t *data = pkg_read_file(path, PKG_MAX_SIZE, &size);
+		// A staged file can change between collection and this read.
+		size_t remaining = archive_size - used;
+		uint8_t *data = remaining < PKG_ENTRY_SIZE ? NULL :
+		    pkg_read_file(path, remaining - PKG_ENTRY_SIZE, &size);
 		struct stat st;
-		if (!data || stat(path, &st) < 0 ||
-		    used + PKG_ENTRY_SIZE + size > PKG_MAX_SIZE) {
+		if (!data || stat(path, &st) < 0) {
 			free(data);
 			fprintf(stderr,
 				"pkg-build: file unreadable or package too large: %s\n",
