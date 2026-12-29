@@ -3,15 +3,15 @@
 NetSurf 3.11 uses its framebuffer frontend in an X11 window through the native
 XCB surface in libnsfb. It does not access the console framebuffer directly.
 It is provided by the optional `netsurf` package and the twm menu. Build the
-package with `make -C src/tools/pkg/repo/_src/netsurf`; install `xorg` first,
+package with `make netsurf`. Install `twm` first,
 then launch it with `netsurf` or `netsurf https://example.org/`. `-f x`
 explicitly selects XCB.
 The default homepage is `https://frogfind.com/`.
 
 The native binary is
-`src/build/netsurf/netsurf`; the unstripped executable is
-`src/build/netsurf/source/netsurf/nsfb`. The builder fingerprints sources,
-compiler and native libraries, uses a lock, and builds in `src/build/netsurf`.
+`build/netsurf/netsurf`; the unstripped executable is
+`build/netsurf/source/netsurf/nsfb`. The builder fingerprints sources,
+compiler and native libraries, uses a lock, and builds in `build/netsurf`.
 Sources, versions and archive checksums are in SOURCES.md.
 
 ## Included capabilities
@@ -69,6 +69,6 @@ The disposable VM test installs a native TLS/XCB probe, checks valid and
 invalid certificates, starts TinyX/twm/xterm/NetSurf, verifies an HTTPS request,
 then checks URL entry after a mouse click and WM_DELETE_WINDOW. Its extra test
 CA is placed only in a temporary bundle passed to that test browser. The OS's
-trust store is unchanged. Screenshot: `src/build/tls-guest/netsurf.ppm`.
+trust store is unchanged. Screenshot: `build/tls-guest/netsurf.ppm`.
 Use `TLS_BROWSER_URL=https://www.google.com/ TLS_PROFILE_SECONDS=20` for an
 optional public-page capture, without `NETSURF_TEST_INPUT`.

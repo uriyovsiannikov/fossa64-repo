@@ -3,12 +3,12 @@
 Build the Java probes (JDK 8 or newer on the host):
 
 ```sh
-sh src/tools/pkg/repo/_src/minijvm/fossa64/tests/build.sh \
-    src/build/minijvm-world-check /path/to/client.jar
+sh ports/minijvm/fossa64/tests/build.sh \
+    build/minijvm-world-check /path/to/client.jar
 ```
 
 The optional second argument is the original Minecraft 1.0.0 client JAR.
-It is not downloaded or included in the repository. Without it, only the
+The test does not download the JAR. Without it, only the
 standalone I/O and scheduler probes are built.
 
 Copy `world-io-check.jar` and your client JAR into the guest, then run:
