@@ -1,0 +1,122 @@
+#!/bin/sh
+set -eu
+
+root=$FOSSA64_REPO
+os=$FOSSA64_SRC
+. "$os/src/tools/builders/build_helpers.sh"
+# The full X11 driver holds this same lock; the library-only entry point
+# must also serialize access to its shared configure/build directories.
+if [ "${1:-full}" = font-libraries ] || [ "${1:-full}" = image-libraries ]; then
+    mkdir -p "$root/build/x11"
+    exec 9>"$root/build/x11/.build.lock"
+    flock 9
+fi
+prefix="$root/build/x11/prefix"
+cc=${CC:-gcc}
+build_triplet=$(sh "$root/ports/twm/deps/libX11/config.guess")
+gcc_include=$($cc -print-file-name=include)
+cflags="-D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -std=c11 -O2 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie -m64 -mno-red-zone"
+cflags="$cflags -ffile-prefix-map=$root=. -ffile-prefix-map=$os=."
+cppflags="-DFOSSA64 -nostdinc -isystem $gcc_include -I$os/src/build/musl/sysroot/include -I$os/src/build/musl/sysroot/include/sys -I$prefix/include -I$root/ports/twm/deps/libz -idirafter /usr/include"
+export PKG_CONFIG_LIBDIR="$prefix/lib/pkgconfig:$prefix/share/pkgconfig"
+export PKG_CONFIG_PATH="$PKG_CONFIG_LIBDIR"
+
+if [ "${1:-full}" != relink ]; then
+feh_force=-B
+mkdir -p "$root/build/x11/libpng"
+cd "$root/build/x11/libpng"
+# Autotools can reuse objects compiled with a different staging prefix.
+find . -type f \( -name '*.o' -o -name '*.lo' \) -delete
+CPPFLAGS="$cppflags" CFLAGS="$cflags" LDFLAGS="-no-pie -L$root/build/libz" \
+    build_component "LIB libpng configure" "$root/ports/twm/deps/libpng/configure" --build="$build_triplet" --host=x86_64-elf \
+    --prefix="$prefix" --disable-shared --enable-static --disable-tools \
+    --disable-tests --without-libpng-compat
+build_component "LIB libpng" make -j2
+build_component "LIB libpng install" make install
+
+build_component "LIB FreeType configure" cmake -S "$root/ports/twm/deps/freetype" -B "$root/build/x11/freetype" \
+    -DCMAKE_SYSTEM_NAME=Generic -DCMAKE_SYSTEM_PROCESSOR=x86_64 -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+    -DCMAKE_C_COMPILER="$cc" -DCMAKE_C_FLAGS="$cflags $cppflags" \
+    -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_SHARED_LIBS=OFF -DFT_DISABLE_ZLIB=ON -DFT_DISABLE_BZIP2=ON \
+    -DFT_DISABLE_PNG=ON -DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BROTLI=ON
+build_component "LIB FreeType" cmake --build "$root/build/x11/freetype" -j2
+build_component "LIB FreeType install" cmake --install "$root/build/x11/freetype"
+# Other static graphics ports need these libraries without building feh/X11 apps.
+if [ "${1:-full}" = font-libraries ]; then
+    exit 0
+fi
+
+build_component "LIB JPEG configure" cmake -S "$root/ports/twm/deps/libjpeg-turbo" -B "$root/build/x11/jpeg-static" \
+    -DCMAKE_SYSTEM_NAME=Generic -DCMAKE_SYSTEM_PROCESSOR=x86_64 -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+    -DCMAKE_C_COMPILER="$cc" -DCMAKE_C_FLAGS="$cflags $cppflags" \
+    -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_BUILD_TYPE=Release \
+    -DENABLE_SHARED=OFF -DENABLE_STATIC=ON -DWITH_TURBOJPEG=OFF \
+    -DWITH_SIMD=OFF -DWITH_TOOLS=OFF -DWITH_TESTS=OFF -DHAVE_THREAD_LOCAL=0
+build_component "LIB JPEG" cmake --build "$root/build/x11/jpeg-static" --target jpeg-static -j2
+install -m644 "$root/build/x11/jpeg-static/libjpeg.a" "$prefix/lib/libjpeg.a"
+for header in jpeglib.h jmorecfg.h jerror.h; do
+    install -m644 "$root/ports/twm/deps/libjpeg-turbo/src/$header" "$prefix/include/$header"
+done
+install -m644 "$root/build/x11/jpeg-static/jconfig.h" "$prefix/include/jconfig.h"
+mkdir -p "$prefix/lib/pkgconfig"
+cat > "$prefix/lib/pkgconfig/libjpeg.pc" <<EOF
+prefix=$prefix
+Name: libjpeg
+Description: Fossa64 static libjpeg-turbo
+Version: 3.2.0
+Libs: -L${prefix}/lib -ljpeg
+Cflags: -I${prefix}/include
+EOF
+if [ "${1:-full}" = image-libraries ]; then
+    exit 0
+fi
+
+mkdir -p "$root/build/x11/imlib2"
+cd "$root/build/x11/imlib2"
+find . -type f \( -name '*.o' -o -name '*.lo' \) -delete
+CPPFLAGS="$cppflags" CFLAGS="$cflags" LDFLAGS="-L$prefix/lib" \
+    PNG_CFLAGS="-I$prefix/include" PNG_LIBS="-L$prefix/lib -lpng" \
+    JPEG_CFLAGS="-I$prefix/include" JPEG_LIBS="-L$prefix/lib -ljpeg" \
+    build_component "LIB Imlib2 configure" "$root/ports/twm/deps/imlib2/configure" --build="$build_triplet" --host=x86_64-elf \
+    --prefix="$prefix" --disable-shared --enable-static --disable-filters \
+    --disable-progs --disable-mmx --disable-amd64 --enable-text \
+    --x-includes="$prefix/include" --x-libraries="$prefix/lib" \
+    --without-x-shm-fd --without-gif --without-heif --without-avif \
+    --without-j2k --without-jxl --without-ps --without-raw --without-svg \
+    --without-tiff --without-webp --without-y4m --without-bz2 \
+    --without-lzma --without-zlib --without-id3
+build_component "LIB Imlib2" make -j2 -C src/lib pkglibdir=/usr/lib/imlib2 \
+    ACLOCAL=true AUTOMAKE=true AUTOCONF=true AUTOHEADER=true
+build_component "LIB Imlib2 install" make -C src/lib install \
+    ACLOCAL=true AUTOMAKE=true AUTOCONF=true AUTOHEADER=true
+# Give every built-in module its own public descriptor. The codecs otherwise
+# keep their upstream private functions and Imlib2 loader ABI.
+for codec in png jpeg pnm bmp qoi xpm xbm tga argb; do
+    "$cc" $cflags $cppflags -I. -I"$root/ports/twm/deps/imlib2/src/lib" \
+        -Dloader=os_loader_$codec -DPACKAGE_DATA_DIR='"/usr/share/feh"' -c \
+        "$root/ports/twm/deps/imlib2/src/modules/loaders/loader_$codec.c" \
+        -o "loader_$codec.o"
+done
+"$cc" $cflags $cppflags -I. -I"$root/ports/twm/deps/imlib2/src/lib" \
+    -c "$root/ports/twm/deps/imlib2/src/modules/loaders/ldrs_util.c" -o ldrs_util.o
+"$cc" $cflags $cppflags -I. -I"$root/ports/twm/deps/imlib2/src/lib" \
+    -c "$root/ports/twm/deps/imlib2/src/modules/loaders/exif.c" -o loader_exif.o
+ar rcs "$prefix/lib/libImlib2.a" loader_*.o ldrs_util.o
+
+mkdir -p "$root/build/x11/feh"
+cd "$root/build/x11/feh"
+# Keep all generated objects and dependency files outside the source tree.
+tar -cf - -C "$root/ports/twm/feh" . | tar -xf -
+cat > fossa64_config.h <<'EOF'
+#define PREFIX "/usr"
+#define PACKAGE "feh"
+#define VERSION "3.13.1"
+EOF
+fi
+cd "$root/build/x11/feh"
+build_component "PKG feh" make ${feh_force:-} -C src -j2 curl=0 xinerama=0 exif=0 magic=0 mkstemps=0 \
+    PREFIX=/usr CC="$cc" \
+    CFLAGS="$cflags $cppflags -I$prefix/include/freetype2 -D_POSIX_C_SOURCE=200809L -D_XOPEN_SOURCE=700 -include $root/build/x11/feh/fossa64_config.h" \
+    LDFLAGS="$(cat "$os/src/mk/dynamic.flags") -no-pie $os/src/build/musl/sysroot/lib/Scrt1.o -L$prefix/lib -L$root/build/libz" \
+    LDLIBS="-Wl,--start-group $os/src/build/musl/sysroot/lib/libc.so.1 $prefix/lib/libi18n.a -lImlib2 -lfreetype -lpng -ljpeg $root/build/libz/libz.a -lXext -lX11 -lxcb -lXau -Wl,--end-group -lgcc"
