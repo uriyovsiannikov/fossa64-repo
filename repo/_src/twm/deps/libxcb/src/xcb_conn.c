@@ -118,7 +118,7 @@ static int set_fd_flags(const int fd)
     flags |= O_NONBLOCK;
     if(fcntl(fd, F_SETFL, flags) == -1)
         return 0;
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
     if(fcntl(fd, F_SETFD, FD_CLOEXEC) == -1)
         return 0;
 #endif

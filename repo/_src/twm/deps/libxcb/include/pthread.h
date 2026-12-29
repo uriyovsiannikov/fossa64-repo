@@ -1,7 +1,7 @@
-#ifndef OPEN_SILLICON_XCB_PTHREAD_H
-#define OPEN_SILLICON_XCB_PTHREAD_H
+#ifndef FOSSA64_XCB_PTHREAD_H
+#define FOSSA64_XCB_PTHREAD_H
 
-/* XCB's single-thread build on OpenSillicon.  This is intentionally not a
+/* XCB's single-thread build on Fossa64.  This is intentionally not a
  * general pthread implementation: the OS currently has no user threads. */
 typedef struct { unsigned char unused; } pthread_mutex_t;
 typedef struct { unsigned char unused; } pthread_cond_t;

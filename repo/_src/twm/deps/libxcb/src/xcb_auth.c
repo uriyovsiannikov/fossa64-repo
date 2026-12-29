@@ -34,11 +34,11 @@
 #include <stdlib.h>
 #include <time.h>
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 #include "xcb.h"
 #include "xcbint.h"
 
-/* OpenSillicon TinyX currently runs without X11 authorization cookies. */
+/* Fossa64 TinyX currently runs without X11 authorization cookies. */
 int
 _xcb_get_auth_info(int fd, xcb_auth_info_t *info, int display)
 {
@@ -404,4 +404,4 @@ int _xcb_get_auth_info(int fd, xcb_auth_info_t *info, int display)
     XauDisposeAuth(authptr);
     return 0;
 }
-#endif /* OPEN_SILLICON */
+#endif /* FOSSA64 */

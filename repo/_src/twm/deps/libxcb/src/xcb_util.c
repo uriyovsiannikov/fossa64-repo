@@ -42,12 +42,12 @@
 #include "xcb_windefs.h"
 #else
 #include <unistd.h>
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 #include <arpa/inet.h>
 #endif
 #include <sys/socket.h>
 #include <sys/un.h>
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <netdb.h>
@@ -358,7 +358,7 @@ static int _xcb_socket(int family, int type, int proto)
 
 
 static int _xcb_do_connect(int fd, const struct sockaddr* addr, int addrlen) {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 	(void)fd;
 	(void)addr;
 	(void)addrlen;
@@ -378,7 +378,7 @@ static int _xcb_do_connect(int fd, const struct sockaddr* addr, int addrlen) {
 
 static int _xcb_open_tcp(const char *host, char *protocol, const unsigned short port)
 {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 	(void)host;
 	(void)protocol;
 	(void)port;
