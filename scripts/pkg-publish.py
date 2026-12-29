@@ -13,6 +13,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[4]
 ARCHIVES = ROOT / "src/tools/pkg/repo/_pkges"
 PORTS = ROOT / "src/tools/pkg/repo/_src"
+# The deployed repository and its SSH account still use this server-side path.
 REMOTE_BASE = "/opt/opensillicon-pkg"
 NAME_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.+\-]*$")
 PORT_ALIASES = {"openssh-client": "openssh"}
@@ -138,7 +139,11 @@ def main() -> None:
         fail("no .spkg archives found")
 
     host = os.environ.get("PKG_PUBLISH_HOST", "pkgpublish@48.102.169.100")
-    key = Path(os.environ.get("PKG_PUBLISH_KEY", str(Path.home() / ".ssh/opensillicon_pkg_publish"))).expanduser()
+    key = Path(os.environ.get("PKG_PUBLISH_KEY", "~/.ssh/fossa64_pkg_publish")).expanduser()
+    if "PKG_PUBLISH_KEY" not in os.environ and not key.exists():
+        legacy = Path.home() / ".ssh/opensillicon_pkg_publish"
+        if legacy.is_file():
+            key = legacy
     if not key.is_file():
         fail(f"SSH key not found: {key}")
     ssh = ssh_prefix(key)
