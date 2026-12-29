@@ -432,10 +432,9 @@ $(QUAKE_BUILD)/quake: $(QUAKE_OBJECTS) $(BUILD_DIR)/x11/.apps-ready \
 		$(SHARED_LIBC) -Wl,--end-group -lgcc -o $@
 
 $(ARCHIVES)/quake-1.09.spkg: $(QUAKE_BUILD)/quake $(QUAKE_DIR)/COPYING \
-		$(QUAKE_DIR)/README.md $(BUILD_DIR)/pkg/pkg-build
+		$(BUILD_DIR)/pkg/pkg-build
 	install -D -m 755 $< $(QUAKE_STAGE)/usr/bin/quake
 	install -D -m 644 $(QUAKE_DIR)/COPYING $(QUAKE_STAGE)/usr/share/licenses/quake/COPYING
-	install -D -m 644 $(QUAKE_DIR)/README.md $(QUAKE_STAGE)/usr/share/doc/quake/README.md
 	$(BUILD_DIR)/pkg/pkg-build quake 1.09 $(QUAKE_STAGE) $@ 'Quake software renderer for TinyX'
 
 JAVAC ?= javac
@@ -508,7 +507,7 @@ $(MINECRAFT_BUILD)/compat.jar: $(MINECRAFT_DIR)/compat/ahy.java $(MINECRAFT_CLIE
 	$(JAR) cf $@ -C $(MINECRAFT_BUILD)/compat .
 
 $(ARCHIVES)/minecraft-1.0.0.spkg: $(MINECRAFT_BUILD)/minecraft $(MINECRAFT_BUILD)/compat.jar \
-		$(MINECRAFT_DIR)/README.md $(MINECRAFT_CLIENT_JAR) $(MINECRAFT_SUPPORT_JARS) \
+		$(MINECRAFT_CLIENT_JAR) $(MINECRAFT_SUPPORT_JARS) \
 		$(BUILD_DIR)/pkg/pkg-build
 	@test -f "$(MINECRAFT_CLIENT_JAR)" || { echo 'Minecraft 1.0.0 client JAR is missing; set MINECRAFT_CLIENT_JAR=...' >&2; exit 1; }
 	install -D -m 755 $(MINECRAFT_BUILD)/minecraft $(MINECRAFT_STAGE)/usr/bin/minecraft
@@ -518,7 +517,6 @@ $(ARCHIVES)/minecraft-1.0.0.spkg: $(MINECRAFT_BUILD)/minecraft $(MINECRAFT_BUILD
 	install -D -m 644 $(BUILD_DIR)/minecraft-package-input/lwjgl_util-2.9.0.jar $(MINECRAFT_STAGE)/usr/share/minecraft/lwjgl_util-2.9.0.jar
 	install -D -m 644 $(BUILD_DIR)/minecraft-package-input/jinput-2.0.5.jar $(MINECRAFT_STAGE)/usr/share/minecraft/jinput-2.0.5.jar
 	install -D -m 644 $(BUILD_DIR)/minecraft-package-input/jutils-1.0.0.jar $(MINECRAFT_STAGE)/usr/share/minecraft/jutils-1.0.0.jar
-	install -D -m 644 $(MINECRAFT_DIR)/README.md $(MINECRAFT_STAGE)/usr/share/doc/minecraft/README.md
 	$(BUILD_DIR)/pkg/pkg-build minecraft 1.0.0 $(MINECRAFT_STAGE) $@ 'Minecraft 1.0.0 client for Fossa64'
 
 TCC_PACKAGE_DIR := ports/tcc
@@ -614,7 +612,6 @@ $(ARCHIVES)/xmms-1.2.11.spkg: $(XMMS_BUILD)/xmms \
 		$(XMMS_BUILD)/sources.tar.gz $(BUILD_DIR)/pkg/pkg-build
 	install -D -m 755 $< $(XMMS_STAGE)/usr/bin/xmms
 	strip --strip-debug $(XMMS_STAGE)/usr/bin/xmms
-	install -D -m 644 $(XMMS_DIR)/README.md $(XMMS_STAGE)/usr/share/doc/xmms/README.md
 	install -D -m 644 $(XMMS_DIR)/upstream/COPYING $(XMMS_STAGE)/usr/share/licenses/xmms/COPYING
 	install -D -m 644 $(XMMS_DIR)/deps/glib-1.2.10/COPYING $(XMMS_STAGE)/usr/share/licenses/xmms/GLib.COPYING
 	install -D -m 644 $(XMMS_DIR)/deps/gtk+-1.2.10/COPYING $(XMMS_STAGE)/usr/share/licenses/xmms/GTK.COPYING
