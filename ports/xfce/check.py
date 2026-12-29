@@ -1,4 +1,5 @@
 """Drive the shipping Xfce ISO over QMP and inspect its actual framebuffer."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -8,8 +9,14 @@ import subprocess
 import sys
 import time
 
-iso, accel, cpu = sys.argv[1:]
-out = Path(iso).parent / ('check-' + accel)
+parser = argparse.ArgumentParser()
+parser.add_argument('iso')
+parser.add_argument('accel', choices=('kvm', 'tcg'))
+parser.add_argument('cpu')
+parser.add_argument('--install-test', action='store_true')
+args = parser.parse_args()
+iso, accel, cpu, install_test = args.iso, args.accel, args.cpu, args.install_test
+out = Path(iso).parent / (('check-install-' if install_test else 'check-') + accel)
 out.mkdir(exist_ok=True)
 log = out / 'serial.log'
 log.write_bytes(b'')
@@ -60,7 +67,7 @@ def press(key):
 
 def type_text(text):
     for char in text:
-        key = {'/': 'slash', ' ': 'spc', '-': 'minus', '\n': 'ret'}.get(char, char)
+        key = {'/': 'slash', ' ': 'spc', '-': 'minus', '.': 'dot', '\n': 'ret'}.get(char, char)
         press('shift-' + char.lower() if char.isupper() else key)
 
 
@@ -125,9 +132,37 @@ def processes():
         raise RuntimeError(f'Unexpected processes after logout: {rows}')
 
 
-try:
-    receive()
-    qmp('qmp_capabilities')
+def stop_session():
+    offset = log.stat().st_size
+    monitor('sendkey f12')
+    prompt(offset)
+    processes()
+
+
+def package_command(args, result):
+    offset = log.stat().st_size
+    enter('doas pkg ' + args)
+    # Ignore the shell redrawing its prompt while we type.
+    wait_for(lambda: b'/% ' in log.read_bytes()[offset:].partition(b'\n')[2], 'pkg ' + args)
+    output = log.read_bytes()[offset:].partition(b'\n')[2]
+    if result not in output:
+        raise RuntimeError(f'Unexpected output from pkg {args}: {output!r}')
+
+
+def check_packages():
+    prompt(0)
+    package_command('add /opt/runtime.spkg', b'Installed xfce-runtime ')
+    package_command('add /opt/xfce.spkg', b'Installed xfce ')
+    package_command('list -i', b'Installed packages (2)')
+    enter('startxfce4')
+    session(1)
+    stop_session()
+    package_command('remove xfce', b'Removed xfce')
+    package_command('remove xfce-runtime', b'Removed xfce-runtime')
+    package_command('list -i', b'Installed packages (0)')
+
+
+def check_live():
     session(1)
     click(-390, -369)
     frame('terminal', lambda f: f.count(200, 230, 470, 170, '000000') > 70000)
@@ -165,13 +200,22 @@ try:
     processes()
     enter('startxfce4')
     session(2)
-    offset = log.stat().st_size
-    monitor('sendkey f12')
-    prompt(offset)
-    processes()
+    stop_session()
+
+
+try:
+    receive()
+    qmp('qmp_capabilities')
+    if install_test:
+        check_packages()
+    else:
+        check_live()
     if any(s in log.read_bytes() for s in (b'CRITICAL', b'Fatal server error', b'panic:')):
         raise RuntimeError('Error reported on serial console')
-    print('XFCE_PASS: X.Org, D-Bus, Xfce, terminal, file events, Thunar, logout, restart and F12')
+    if install_test:
+        print('XFCE_PKG_PASS: guest install, X.Org, Xfce and removal')
+    else:
+        print('XFCE_PASS: X.Org, D-Bus, Xfce, terminal, file events, Thunar, logout, restart and F12')
 except Exception:
     print(log.read_text(errors='replace')[-2000:], file=sys.stderr)
     print(f'See {out} for the serial log and screenshots', file=sys.stderr)

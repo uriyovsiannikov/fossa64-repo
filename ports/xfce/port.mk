@@ -62,7 +62,7 @@ $(XFCE_PACKAGE): $(XFCE_DIR)/stage.ready $(XFCE_LIBS) $(BUILD_DIR)/pkg/pkg-build
 	$(BUILD_DIR)/pkg/pkg-build xfce $(XFCE_VERSION) $(XFCE_DIR)/stage/xfce $@ \
 		'Xfce desktop with X.Org, Thunar and Terminal (requires xfce-runtime)'
 
-.PHONY: xfce-iso run-xfce xfce-check
-xfce-iso run-xfce xfce-check: $(XFCE_PACKAGE) $(BUILD_DIR)/pkg/pkg-host
+.PHONY: xfce-iso run-xfce xfce-check xfce-pkg-check
+xfce-iso run-xfce xfce-check xfce-pkg-check: $(XFCE_PACKAGE) $(BUILD_DIR)/pkg/pkg-host
 	+$(MAKE) -C "$(OS)" -f Makefile -f "$(CURDIR)/$(XFCE_PORT)/image.mk" \
 		FOSSA64_REPO="$(CURDIR)" XFCE_ARCHIVES="$(abspath $(XFCE_LIBS) $(XFCE_PACKAGE))" port-$@
