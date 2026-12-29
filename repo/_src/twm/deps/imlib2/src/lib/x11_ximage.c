@@ -11,7 +11,7 @@
 #include <xcb/shm.h>
 #include <sys/mman.h>
 #endif
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #endif
@@ -114,7 +114,7 @@ XImage         *
 __imlib_ShmGetXImage(const ImlibContextX11 *x11, Drawable draw, int depth,
                      int x, int y, int w, int h, XShmSegmentInfo *si)
 {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     (void)x11; (void)draw; (void)depth; (void)x; (void)y; (void)w; (void)h; (void)si;
     return NULL;
 #else
@@ -123,7 +123,7 @@ __imlib_ShmGetXImage(const ImlibContextX11 *x11, Drawable draw, int depth,
     if (x_does_shm < 0)
         ShmCheck(x11->dpy);
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     return NULL;
 #endif
     if (!x_does_shm)
@@ -252,7 +252,7 @@ void
 __imlib_ShmDestroyXImage(const ImlibContextX11 *x11, XImage *xim,
                          XShmSegmentInfo *si)
 {
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
     XSync(x11->dpy, False);
     XShmDetach(x11->dpy, si);
 #ifdef HAVE_X11_SHM_FD

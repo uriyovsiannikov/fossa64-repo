@@ -122,7 +122,7 @@ __imlib_FileContextOpen(ImlibImageFileInfo *fi, FILE *fp,
 
     if (!fdata)
     {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
         /* File-backed mmap is unavailable; retain the same owned file buffer. */
         if (fi->fsize <= 0 || (uintmax_t)fi->fsize > SIZE_MAX)
             goto error;
@@ -160,7 +160,7 @@ __imlib_FileContextClose(ImlibImageFileInfo *fi)
 {
     if (fi->fdata && !fi->keep_mem)
     {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
         free((void *)fi->fdata);
 #else
         munmap((void *)fi->fdata, fi->fsize);

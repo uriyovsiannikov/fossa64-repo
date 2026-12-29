@@ -1,6 +1,6 @@
 #include "common.h"
 
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 #include <dlfcn.h>
 #endif
 #include <stdio.h>
@@ -179,8 +179,8 @@ __imlib_LookupLoaderByModulePath(const char *file)
     return NULL;
 }
 
-#ifdef OPEN_SILLICON
-/* OpenSillicon has static executables; image codecs are linked into Imlib2. */
+#ifdef FOSSA64
+/* Fossa64 has static executables; image codecs are linked into Imlib2. */
 extern ImlibLoaderModule os_loader_png, os_loader_jpeg, os_loader_pnm;
 extern ImlibLoaderModule os_loader_bmp, os_loader_qoi, os_loader_xpm;
 extern ImlibLoaderModule os_loader_xbm, os_loader_tga, os_loader_argb;
@@ -223,7 +223,7 @@ __imlib_ProduceLoader(const char *file)
     if (!l)
         goto bail;
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     l->handle = NULL;
     l->module = m = NULL;
     for (unsigned int i = 0; i < ARRAY_SIZE(os_loaders); i++)
@@ -252,7 +252,7 @@ __imlib_ProduceLoader(const char *file)
     if (m->ldr_version != IMLIB2_LOADER_VERSION ||
         !m->formats || m->num_formats <= 0 || !(m->load || m->save))
     {
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
         dlclose(l->handle);
 #endif
         goto bail;
@@ -290,7 +290,7 @@ __imlib_ConsumeLoader(ImlibLoader *l)
         return;
     }
 
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
     if (l->handle)
         dlclose(l->handle);
 #endif
@@ -319,7 +319,7 @@ __imlib_RemoveAllLoaders(void)
 static void
 __imlib_LoadAllLoaders(void)
 {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     for (unsigned int i = 0; i < ARRAY_SIZE(os_loaders); i++)
         if (!__imlib_LookupLoaderByModulePath(os_loaders[i].name))
             __imlib_ProduceLoader(os_loaders[i].name);
@@ -383,7 +383,7 @@ __imlib_LookupKnownLoader(const char *format)
     l = NULL;
     if (kl)
     {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
         dso = strdup(kl->dso);
 #else
         dso = __imlib_ModuleFind(__imlib_PathToLoaders(), kl->dso);
