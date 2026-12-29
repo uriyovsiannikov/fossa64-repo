@@ -1,4 +1,4 @@
-# GNU nano on OpenSillicon
+# GNU nano on Fossa64
 
 The `nano` package compiles sources from `src/tools/pkg/repo/_src/nano/upstream/src`
 with the native libc runtime and installs the resulting static ELF as

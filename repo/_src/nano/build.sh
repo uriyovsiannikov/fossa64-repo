@@ -15,7 +15,7 @@ for source in "$port"/src/*.c; do
 	name=$(basename "$source" .c)
 	extra=
 	if [ "$name" = nano ]; then extra=-Dmain=nano_main; fi
-	"$cc" $cflags $cppflags -U__linux__ -DFOSSA64 -DOPEN_SILLICON -DHAVE_CONFIG_H $extra \
+	"$cc" $cflags $cppflags -U__linux__ -DFOSSA64 -DHAVE_CONFIG_H $extra \
 		-I"$out/app" -I"$out/ncurses/include" -c "$source" -o "$out/app/$name.o"
 done
 "$cc" $cflags $cppflags -c "$port/main.c" -o "$out/app/port_main.o"
