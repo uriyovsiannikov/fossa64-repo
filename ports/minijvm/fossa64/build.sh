@@ -11,7 +11,7 @@ mesa=$2
 shift 2
 mkdir -p "$build"
 
-# Compile with SSE for Java floating-point bytecodes.
+# compile with SSE for Java floating point bytecodes
 gcc_headers=$("$cc" -print-file-name=include)
 set -- "$@" "$src/vendor/utils/sljit/sljitLir.c" "$src/vendor/main.c" "$src/fossa64/"*.c "$src/fossa64/context.S"
 for input in "$src/vendor/jvm/"*.c "$src/vendor/utils/"*.c; do

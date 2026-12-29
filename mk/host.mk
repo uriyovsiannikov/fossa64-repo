@@ -1,4 +1,4 @@
-# Share format parsing and the public ABI with the native pkg client.
+# share format parsing and the public ABI with the native pkg client
 PKG_DIR := $(OS)/src/user/pkg
 PKG_COMMON := $(addprefix $(PKG_DIR)/,format.c sha256.c io.c)
 PKG_HEADERS := $(wildcard $(PKG_DIR)/*.h)

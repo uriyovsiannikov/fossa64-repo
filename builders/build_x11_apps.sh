@@ -29,8 +29,8 @@ if [ "${1:-full}" = relink ]; then
     exit 0
 fi
 
-# Autotools does not track compiler flags or resource prefix changes.
-# Invalidate its generated objects on a full build under the X11 lock.
+# autotools does not track compiler flags or resource prefix changes.
+# invalidate its generated objects on a full build under the X11 lock
 for dir in "$root"/build/x11/libX* "$root"/build/x11/libICE \
     "$root"/build/x11/libSM "$root"/build/x11/libxcb; do
     [ -d "$dir" ] || continue
@@ -48,8 +48,8 @@ build_autotools() {
 		build_component "LIB $name configure" "$source/configure" --build="$build_triplet" --host=x86_64-elf --prefix="$prefix" \
 		--disable-shared --enable-static --disable-docs --disable-specs \
 		--disable-tcp-transport "$@"
-	# Keep libtool and pkg-config pointed at the local staging directory.
-	# Expand only the definitions that the guest uses for resource lookup.
+	# keep libtool and pkg-config pointed at the local staging directory.
+	# expand only the definitions that the guest uses for resource lookup
 	case "$name" in
 		libXt)
 			sed -i "s|\"$prefix/|\"/usr/|g" config.h
@@ -85,7 +85,7 @@ build_component "LIB xcb-proto install" make install \
 
 ac_cv_func_explicit_bzero=no build_autotools libXau --disable-xthreads
 
-# libxcb uses a single-thread compatibility header and local Unix sockets.
+# libxcb uses a single thread compatibility header and local Unix sockets
 install -D -m 644 \
 	"$root/ports/twm/deps/libxcb/pthread-stubs.pc" \
 	"$prefix/lib/pkgconfig/pthread-stubs.pc"
@@ -105,8 +105,8 @@ ac_cv_func_dlopen=no CPPFLAGS="$x11_cpp" CFLAGS="$common_c" \
 	build_component "LIB libX11 configure" "$root/ports/twm/deps/libX11/configure" --build="$build_triplet" --host=x86_64-elf --prefix="$prefix" \
 	--disable-shared --enable-static --disable-xthreads \
 	--disable-thread-safety-constructor --disable-xf86bigfont
-# Autoconf shares one prefix between staged install paths and the resource
-# names compiled into Xlib. Only the latter should refer to the guest.
+# autoconf shares one prefix between staged install paths and the resource
+# names compiled into Xlib. only the latter should refer to the guest
 sed -i "s|\"$prefix/|\"/usr/|g" src/config.h
 build_component "LIB libX11" make -j2 X11_DATADIR=/usr/share/X11 \
 	ACLOCAL=true AUTOMAKE=true AUTOCONF=true AUTOHEADER=true
@@ -143,7 +143,7 @@ if [ "${1:-full}" = libraries ]; then
     exit 0
 fi
 
-# twm's Meson port links the same static libraries and the freestanding CRT.
+# twm's Meson port links the same static libraries and the freestanding CRT
 if [ -f "$root/build/x11/twm/build.ninja" ]; then
 	build_component "PKG twm configure" meson setup --reconfigure "$root/build/x11/twm" "$root/ports/twm/twm" \
 		--prefix="$prefix" --buildtype=release
@@ -153,9 +153,9 @@ else
 fi
 build_component "PKG twm" meson compile -C "$root/build/x11/twm"
 
-# The Fossa64 xtermcap.h port only declares the termcap API.
-# Use POSIX termios. Disable session accounting: the target libc provides
-# utmp declarations and stubs, but the OS has no utmp or lastlog service.
+# the Fossa64 xtermcap.h port only declares the termcap API.
+# use POSIX termios. disable session accounting: the target libc provides
+# utmp declarations and stubs, but the OS has no utmp or lastlog service
 mkdir -p "$root/build/x11/xterm"
 cd "$root/build/x11/xterm"
 xterm_cpp="-DFOSSA64 -D_POSIX_C_SOURCE=200809L -DUSE_TERMIOS -DUSE_POSIX_TERMIOS -DUSE_POSIX_WAIT -DDISABLE_SETUID -nostdinc -I$os/src/build/musl/sysroot/include -isystem $gcc_include -I$os/src/build/ncurses/target/include -I$root/ports/twm/xterm -I$prefix/include -I$root/ports/twm/deps/libX11/include -I$root/build/x11/libX11/include -I$root/ports/twm/deps/libxtrans -idirafter /usr/include"

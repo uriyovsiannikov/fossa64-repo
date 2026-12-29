@@ -14,7 +14,7 @@ X11_PREFIX ?= $(BUILD_DIR)/x11/prefix
 .PHONY: weston-deps
 weston-deps: $(X11_PREFIX)/lib/libfreetype.a
 
-# Reuse the existing PNG/FreeType recipe without building X11 applications.
+# reuse the existing PNG/FreeType recipe without building X11 applications
 $(X11_PREFIX)/lib/libfreetype.a: $(LIBC_ARCHIVE) $(LIBZ_ARCHIVE) \
 		builders/build_feh.sh
 	sh builders/build_feh.sh font-libraries
@@ -22,7 +22,7 @@ $(X11_PREFIX)/lib/libfreetype.a: $(LIBC_ARCHIVE) $(LIBZ_ARCHIVE) \
 $(X11_PREFIX)/lib/libX11.a: $(LIBC_ARCHIVE) $(LIBZ_ARCHIVE) builders/build_x11_apps.sh
 	sh builders/build_x11_apps.sh libraries
 
-# PNG and JPEG from the existing static image recipe.
+# PNG and JPEG from the existing static image recipe
 $(X11_PREFIX)/lib/libjpeg.a: $(LIBC_ARCHIVE) $(LIBZ_ARCHIVE) builders/build_feh.sh
 	sh builders/build_feh.sh image-libraries
 
@@ -46,7 +46,7 @@ $(ARCHIVES)/hello-1.0.0.spkg: $(BUILD_DIR)/pkg/hello-system-stage/usr/bin/hello 
 		'Hello program for Fossa64'
 
 # X11, NetSurf and Doom builds belong to package targets, not the base root graph.
-# Doom (doomgeneric) with the X11 back-end from fossa64/.
+# doom (doomgeneric) with the X11 back end from fossa64/
 DOOM_DIR := ports/doom
 DOOM_BUILD_DIR := $(BUILD_DIR)/doom
 DOOM_RESX ?= 320
@@ -64,9 +64,9 @@ DOOM_VENDOR_SOURCES := dummy am_map doomdef doomstat dstrings d_event d_items \
 DOOM_OBJECTS := $(addprefix $(DOOM_BUILD_DIR)/,$(addsuffix .o,$(DOOM_VENDOR_SOURCES))) \
 	$(DOOM_BUILD_DIR)/doomgeneric_fossa64.o
 
-# Upstream is C89-era code: keep its warnings visible but do not let them fail
-# the build.  Doom prints floats through varargs, so SSE must stay enabled like
-# the other X11 clients; only the kernel and the core libc are SSE-free.
+# upstream is C89 era code: keep its warnings visible but do not let them fail
+# the build.  doom prints floats through varargs, so SSE must stay enabled like
+# the other X11 clients; only the kernel and the core libc are SSE free
 DOOM_CFLAGS := $(filter-out -mno-sse -mno-sse2 -mno-mmx -msoft-float,$(LIBC_CFLAGS)) \
 	-Wno-error -I$(DOOM_DIR)/doomgeneric -I$(X11_PREFIX)/include \
 	-idirafter /usr/include -DFOSSA64 \
@@ -78,7 +78,7 @@ X11_DOOM_LIBS := $(X11_PREFIX)/lib/libX11.a $(X11_PREFIX)/lib/libxcb.a \
 $(DOOM_BUILD_DIR):
 	mkdir -p $@
 
-# Never let -idirafter select host libc or X11 headers on a fresh parallel build.
+# never let -idirafter select host libc or X11 headers on a fresh parallel build
 $(DOOM_OBJECTS): $(LIBC_ARCHIVE) mk/ports.mk
 $(DOOM_BUILD_DIR)/doomgeneric_fossa64.o: | $(BUILD_DIR)/x11/.apps-ready
 
@@ -91,7 +91,7 @@ $(DOOM_BUILD_DIR)/doomgeneric_fossa64.o: \
 		$(wildcard $(DOOM_DIR)/doomgeneric/*.h) | $(DOOM_BUILD_DIR)
 	$(CC) $(DOOM_CFLAGS) -c $< -o $@
 
-# The X11 client libraries come from the shared X11 build prefix.
+# the X11 client libraries come from the shared X11 build prefix
 $(BUILD_DIR)/doom/doom: $(DOOM_OBJECTS) $(DYNAMIC_CRT) $(SHARED_LIBC) \
 		$(BUILD_DIR)/x11/.apps-ready
 	$(CC) $(DYNAMIC_EXEC_FLAGS) $(DYNAMIC_CRT) $(DOOM_OBJECTS) \
@@ -139,8 +139,8 @@ $(LIBFONTENC_BUILD_DIR)/%.o: ports/twm/deps/libfontenc/src/%.c \
 $(LIBFONTENC_ARCHIVE): $(LIBFONTENC_OBJECTS)
 	ar rcs $@ $^
 
-# libXfont's configure checks libfontenc with pkg-config. Publish metadata for
-# the target archive built here instead of requiring a host development package.
+# libXfont's configure checks libfontenc with pkg-config. publish metadata for
+# the target archive built here instead of requiring a host development package
 $(LIBFONTENC_PC): $(LIBFONTENC_ARCHIVE)
 	mkdir -p $(LIBFONTENC_PKGCONFIG)
 	printf '%s\n' \
@@ -189,7 +189,7 @@ LIBXFONT_CFLAGS := -std=c11 -O2 -ffreestanding -fno-builtin \
 $(LIBXFONT_BUILD_DIR):
 	mkdir -p $@
 
-# libXfont needs the Xtrans headers and pkg-config file before client builds.
+# libXfont needs the Xtrans headers and pkg-config file before client builds
 XTRANS_PC := $(X11_PREFIX)/share/pkgconfig/xtrans.pc
 $(X11_PREFIX)/lib/libX11.a: $(XTRANS_PC)
 $(XTRANS_PC): ports/twm/deps/libxtrans/configure $(XORGPROTO_INSTALL_STAMP)
@@ -231,8 +231,8 @@ TINYX_FONT_LIBS := -Wl,--start-group $(abspath $(LIBXFONT_ARCHIVE)) \
 	$(abspath $(SHARED_LIBC)) -Wl,--end-group
 TINYX_SOURCES := $(shell find ports/twm/tinyx -type f ! -path '*/.git/*' -print)
 
-# Configure only when sources or the build configuration change. Runtime
-# archives are link inputs; changing libc must not regenerate the source tree.
+# configure only when sources or the build configuration change. runtime
+# archives are link inputs; changing libc must not regenerate the source tree
 TINYX_CONFIG_STAMP := $(TINYX_BUILD_DIR)/.fossa64-configured
 $(TINYX_CONFIG_STAMP): $(TINYX_SOURCES) mk/ports.mk mk/sdk.mk \
         $(wildcard $(SYSROOT)/include/*.h $(SYSROOT)/include/sys/*.h) \
@@ -282,9 +282,9 @@ $(BUILD_DIR)/x11/.apps-ready: $(TINYX_BINARY) $(LIBC_ARCHIVE) $(LIBZ_ARCHIVE) \
 $(BUILD_DIR)/netsurf/.ready: $(BUILD_DIR)/x11/.apps-ready $(SHARED_LIBC) $(DYNAMIC_CRT)
 	sh builders/build_netsurf.sh
 
-# Desktop applications are built on demand as packages. The root image does
+# desktop applications are built on demand as packages. the root image does
 # not depend on these targets, so none of their binaries or resources ship in
-# the base system.
+# the base system
 XORG_BINS := $(BUILD_DIR)/x11/.apps-ready $(TINYX_BINARY) $(BUILD_DIR)/startx.elf
 XORG_FONTS := $(wildcard ports/twm/fonts/truetype/liberation/*)
 XORG_STAGE := $(BUILD_DIR)/pkg/xorg-stage
@@ -600,7 +600,7 @@ XMMS_BUILD := $(BUILD_DIR)/xmms
 XMMS_STAGE := $(XMMS_BUILD)/stage
 XMMS_SOURCES := $(shell find $(XMMS_DIR) -type f)
 
-# The release includes these manuals. Avoid make's implicit makeinfo rule.
+# the release includes these manuals. avoid make's implicit makeinfo rule
 $(filter %.info,$(XMMS_SOURCES)): ;
 
 $(XMMS_BUILD)/xmms: $(XMMS_SOURCES) $(SHARED_LIBC) $(LIBZ_ARCHIVE) \

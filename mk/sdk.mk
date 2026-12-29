@@ -1,4 +1,4 @@
-# The target SDK stays in the OS tree. Package products stay in this tree.
+# the target SDK stays in the OS tree. package products stay in this tree
 OS_BUILD := $(OS)/src/build
 SYSROOT := $(OS_BUILD)/musl/sysroot
 LIBC_BUILD_DIR := $(SYSROOT)/lib

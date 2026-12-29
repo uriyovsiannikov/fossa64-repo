@@ -4,8 +4,8 @@ set -eu
 root=$FOSSA64_REPO
 os=$FOSSA64_SRC
 . "$os/src/tools/builders/build_helpers.sh"
-# The full X11 driver holds this same lock; the library-only entry point
-# must also serialize access to its shared configure/build directories.
+# the full X11 driver holds this same lock; the library only entry point
+# must also serialize access to its shared configure/build directories
 if [ "${1:-full}" = font-libraries ] || [ "${1:-full}" = image-libraries ]; then
     mkdir -p "$root/build/x11"
     exec 9>"$root/build/x11/.build.lock"
@@ -25,7 +25,7 @@ if [ "${1:-full}" != relink ]; then
 feh_force=-B
 mkdir -p "$root/build/x11/libpng"
 cd "$root/build/x11/libpng"
-# Autotools can reuse objects compiled with a different staging prefix.
+# autotools can reuse objects compiled with a different staging prefix
 find . -type f \( -name '*.o' -o -name '*.lo' \) -delete
 CPPFLAGS="$cppflags" CFLAGS="$cflags" LDFLAGS="-no-pie -L$root/build/libz" \
     build_component "LIB libpng configure" "$root/ports/twm/deps/libpng/configure" --build="$build_triplet" --host=x86_64-elf \
@@ -42,7 +42,7 @@ build_component "LIB FreeType configure" cmake -S "$root/ports/twm/deps/freetype
     -DFT_DISABLE_PNG=ON -DFT_DISABLE_HARFBUZZ=ON -DFT_DISABLE_BROTLI=ON
 build_component "LIB FreeType" cmake --build "$root/build/x11/freetype" -j2
 build_component "LIB FreeType install" cmake --install "$root/build/x11/freetype"
-# Other static graphics ports need these libraries without building feh/X11 apps.
+# other static graphics ports need these libraries without building feh/X11 apps
 if [ "${1:-full}" = font-libraries ]; then
     exit 0
 fi
@@ -90,8 +90,8 @@ build_component "LIB Imlib2" make -j2 -C src/lib pkglibdir=/usr/lib/imlib2 \
     ACLOCAL=true AUTOMAKE=true AUTOCONF=true AUTOHEADER=true
 build_component "LIB Imlib2 install" make -C src/lib install \
     ACLOCAL=true AUTOMAKE=true AUTOCONF=true AUTOHEADER=true
-# Give every built-in module its own public descriptor. The codecs otherwise
-# keep their upstream private functions and Imlib2 loader ABI.
+# give every built in module its own public descriptor. the codecs otherwise
+# keep their upstream private functions and Imlib2 loader ABI
 for codec in png jpeg pnm bmp qoi xpm xbm tga argb; do
     "$cc" $cflags $cppflags -I. -I"$root/ports/twm/deps/imlib2/src/lib" \
         -Dloader=os_loader_$codec -DPACKAGE_DATA_DIR='"/usr/share/feh"' -c \
@@ -106,7 +106,7 @@ ar rcs "$prefix/lib/libImlib2.a" loader_*.o ldrs_util.o
 
 mkdir -p "$root/build/x11/feh"
 cd "$root/build/x11/feh"
-# Keep all generated objects and dependency files outside the source tree.
+# keep all generated objects and dependency files outside the source tree
 tar -cf - -C "$root/ports/twm/feh" . | tar -xf -
 cat > fossa64_config.h <<'EOF'
 #define PREFIX "/usr"

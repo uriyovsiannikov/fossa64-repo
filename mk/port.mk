@@ -1,4 +1,4 @@
-# A port can be built directly with make -C ports/<name>.
+# a port can be built directly with make -C ports/<name>
 ROOT := $(abspath ../..)
 -include $(ROOT)/local.mk
 FOSSA64_SRC ?= ../fossa64

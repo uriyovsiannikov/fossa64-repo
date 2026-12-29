@@ -11,7 +11,7 @@ libc="$os/src/build/musl/sysroot/lib"
 
 mkdir -p "$out"
 cd "$source"
-# Reuse the upstream list of common sources and its portable platform backend.
+# reuse the upstream list of common sources and its portable platform backend
 files=$(sed -n '/^myhtopsources = /,/^[^[:space:]]/p; /^unsupported_platform_sources = /,/^[^[:space:]]/p' upstream/Makefile.am |
     awk '$1 ~ /\.c$/ { print $1 }')
 set --

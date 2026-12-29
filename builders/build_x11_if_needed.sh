@@ -9,8 +9,8 @@ link_stamp="$stamp.link"
 link_tmp="$link_stamp.tmp.$$"
 trap 'rm -f "$tmp" "$link_tmp"' EXIT HUP INT TERM
 mkdir -p "$root/build/x11"
-# Separate make processes share the same Autoconf work directories and stamps.
-# Hold the lock through both fingerprinting and publication of the build.
+# separate make processes share the same Autoconf work directories and stamps.
+# hold the lock through both fingerprinting and publication of the build
 exec 9>"$root/build/x11/.build.lock"
 flock 9
 
@@ -49,8 +49,8 @@ flock 9
 		-type d \( -name .git -o -name __pycache__ \) -prune -o -type f ! -name '*.pyc' -print0 2>/dev/null | sort -z | xargs -0 sha256sum
 } | sha256sum | cut -d ' ' -f 1 > "$tmp"
 
-# Implementation changes in libc/zlib require relinking, not reconfiguring
-# every X11 dependency. Public headers remain part of the source fingerprint.
+# implementation changes in libc/zlib require relinking, not reconfiguring
+# every X11 dependency. public headers remain part of the source fingerprint
 sha256sum "$os/src/build/musl/sysroot/lib/libc.so.1" "$os/src/build/musl/sysroot/lib/Scrt1.o" \
     "$root/build/libz/libz.a" "$os/src/build/ncurses/target/lib/libncurses.a" \
     "$os/src/mk/dynamic.flags" > "$link_tmp"

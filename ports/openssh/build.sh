@@ -1,5 +1,5 @@
 #!/bin/sh
-# Experimental build only; see README.md before use.
+# experimental build only; see README.md before use
 set -eu
 root=$FOSSA64_REPO
 os=$FOSSA64_SRC
@@ -9,8 +9,8 @@ out="$root/build/openssh-port"
 cc=${CC:-gcc}
 make -C "$root" build/libz/libz.a sdk
 mkdir -p "$out"
-# Git checkouts can make configure.ac newer than the distributed configure.
-# Regenerate in a disposable copy so the vendored sources stay untouched.
+# git checkouts can make configure.ac newer than the distributed configure.
+# regenerate in a disposable copy so the vendored sources stay untouched
 for input in "$src/configure.ac" "$src"/m4/*.m4; do
  if [ "$input" -nt "$src/configure" ]; then
   mkdir -p "$out/source"
@@ -20,8 +20,8 @@ for input in "$src/configure.ac" "$src"/m4/*.m4; do
   break
  fi
 done
-# Autoconf normally executes its first test binary even with --host. Such a
-# target binary can hang on Linux, so force its cross-compilation branch.
+# autoconf normally executes its first test binary even with --host. such a
+# target binary can hang on Linux, so force its cross compilation branch
 sed '0,/if test "$cross_compiling" != yes; then/s//cross_compiling=yes\nif test "$cross_compiling" != yes; then/' "$src/configure" > "$out/configure"
 chmod +x "$out/configure"
 cd "$out"
@@ -29,7 +29,7 @@ cd "$out"
  -isystem "$os/src/build/musl/sysroot/include" -isystem "$($cc -print-file-name=include)" \
  -c "$root/ports/openssh/ppoll.c" -o "$out/fossa64-ppoll.o"
 # GCC can still search its own installation prefix with --sysroot.
-# The target has no libmd or libbsd, so use upstream's bundled fallback.
+# the target has no libmd or libbsd, so use upstream's bundled fallback
 ac_cv_search_SHA256Update=no \
 CC="$cc" CFLAGS="-O2 -mno-red-zone -fno-stack-protector -fPIC -U__linux__ -DFOSSA64 -DNO_SA_RESTART -nostdinc -isystem $os/src/build/musl/sysroot/include -isystem $root/ports/twm/deps/libz -isystem $($cc -print-file-name=include)" \
 LDFLAGS="--sysroot=$os/src/build/musl/sysroot $dynamic_flags -pie $os/src/build/musl/sysroot/lib/Scrt1.o $out/fossa64-ppoll.o -L$root/build/libz -L$os/src/build/musl/sysroot/lib" \

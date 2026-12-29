@@ -30,8 +30,8 @@ if [ -x "$b/netsurf" ] && [ -s "$b/resources/Messages" ] && \
     exit 0
 fi
 if [ -f "$stamp" ] && [ -d "$b/source" ]; then
-    # Make does not track compiler command changes. Keep the previous build
-    # and compile a fresh source copy when any fingerprint input changes.
+    # make does not track compiler command changes. keep the previous build
+    # and compile a fresh source copy when any fingerprint input changes
     python3 - "$b/source" <<'RESTART'
 from pathlib import Path
 import sys
@@ -43,7 +43,7 @@ fi
 f="-Os -flto -ffreestanding -fno-builtin -ffunction-sections -fdata-sections -fno-stack-protector -fno-pic -fno-pie -m64 -mno-red-zone -Wno-error=parentheses -Wno-error=undef -D_XOPEN_SOURCE=700 -DFOSSA64 -nostdinc -isystem $($cc -print-file-name=include) -I$os/src/build/musl/sysroot/include -I$root/ports/twm/deps/libxcb/include -I$p/include -I$x/include -I$root/ports/twm/deps/libz -idirafter /usr/include"
 export PKG_CONFIG_LIBDIR="$p/lib/pkgconfig:$x/lib/pkgconfig:$x/share/pkgconfig"
 export PKG_CONFIG_PATH="$PKG_CONFIG_LIBDIR"
-# Describe the actual native XCB build, which has no XDMCP or host pthread libs.
+# describe the actual native XCB build, which has no XDMCP or host pthread libs
 mkdir -p "$p/lib/pkgconfig"
 for pc in xcb xcb-shm xau; do
     sed '/^Requires/d' "$x/lib/pkgconfig/$pc.pc" > "$p/lib/pkgconfig/$pc.pc"
@@ -59,15 +59,15 @@ Libs: -L$root/build/libz -lz
 Cflags: -I$root/ports/twm/deps/libz
 ZLIB_PC
 triplet=$(sh "$root/ports/twm/deps/libX11/config.guess")
-# Build release sources in the build directory, keeping the vendored tree clean.
+# build release sources in the build directory, keeping the vendored tree clean
 mkdir -p "$b/source"
 cp -a "$s/buildsystem" "$b/source/"
 for library in libwapcaplet libparserutils libhubbub libdom libcss libnsbmp libnsgif libnsutils libnspsl libutf8proc libnsfb libsvgtiny; do
     if [ ! -f "$b/source/$library/Makefile" ]; then cp -a "$s/$library" "$b/source/"; fi
 done
 export PATH="$b/tools/bin:$PATH"
-# Git checkout timestamps can make a generated Makefile.in look stale.
-# The pinned release tarballs ship all the necessary Autotools output.
+# git checkout timestamps can make a generated Makefile.in look stale.
+# the pinned release tarballs ship all the necessary Autotools output
 release_make() {
     label=$1
     shift
@@ -99,8 +99,8 @@ for item in xcb-util-0.4.1 xcb-util-image-0.4.1 xcb-util-wm-0.4.2 xcb-util-keysy
     release_make "LIB $item install" SUBDIRS="$dirs" install
  done
 mkdir -p "$b/expat"
-# Expat's CMake probe cannot read the byte-order marker from LTO objects.
-# The native target is x86-64 little endian.
+# expat's CMake probe cannot read the byte order marker from LTO objects.
+# the native target is x86-64 little endian
 build_component "LIB Expat configure" cmake -S "$s/deps/expat" -B "$b/expat" \
     -DCMAKE_SYSTEM_NAME=Generic -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
     -DCMAKE_C_BYTE_ORDER=LITTLE_ENDIAN \
@@ -117,13 +117,13 @@ for library in libwapcaplet libparserutils libhubbub libdom libcss libnsbmp libn
         WITH_LIBXML_BINDING=no WITH_EXPAT_BINDING=yes WITH_HUBBUB_BINDING=yes \
         NSFB_SDL_AVAILABLE=no NSFB_WLD_AVAILABLE=no NSFB_VNC_AVAILABLE=no install
  done
-# TLS uses the same native entropy, clock and Mozilla roots as the OS.
+# TLS uses the same native entropy, clock and Mozilla roots as the OS
 build_component "LIB TLS" sh "$os/src/tools/builders/build_mbedtls.sh"
 tls=$os/src/build/mbedtls
 tls_source=$os/src/user/thirdparty/mbedtls
 tls_port=$os/src/user/thirdparty/mbedtls/fossa64
-# Link feature probes against libc, so host glibc cannot advertise functions
-# that the native runtime does not implement.
+# link feature probes against libc, so host glibc cannot advertise functions
+# that the native runtime does not implement
 cat > "$b/native-cc" <<WRAPPER
 #!/bin/sh
 for argument do
@@ -160,11 +160,11 @@ build_component "LIB curl configure" cmake -S "$s/deps/curl" -B "$b/curl" \
     -DMBEDX509_LIBRARY="$tls/libmbedx509.a" -DMBEDCRYPTO_LIBRARY="$tls/libmbedcrypto.a"
 build_component "LIB curl" cmake --build "$b/curl" -j8
 build_component "LIB curl install" cmake --install "$b/curl"
-# CMake's compiler-probe runtime must not become a -l/path entry in pkg-config.
+# CMake's compiler probe runtime must not become a -l/path entry in pkg-config
 sed -i '/^Libs:/c\Libs: -L${libdir} -lcurl' "$p/lib/pkgconfig/libcurl.pc"
 sed -i '/^Libs.private:/c\Libs.private: -lmbedtls -lmbedx509 -lmbedcrypto -lz' "$p/lib/pkgconfig/libcurl.pc"
-# A private FreeType build keeps only font drivers used by the shipped TTFs.
-# This leaves the full FreeType build used by feh unchanged.
+# a private FreeType build keeps only font drivers used by the shipped TTFs.
+# this leaves the full FreeType build used by feh unchanged
 build_component "LIB browser FreeType configure" cmake \
     -S "$root/ports/twm/deps/freetype" -B "$b/freetype" \
     -DCMAKE_SYSTEM_NAME=Generic -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
@@ -175,13 +175,13 @@ build_component "LIB browser FreeType configure" cmake \
 build_component "LIB browser FreeType" cmake --build "$b/freetype" -j8
 build_component "LIB browser FreeType install" cmake --install "$b/freetype"
 build_component "LIB native runtime" make -C "$os" -j8 src/build/musl/sysroot/lib/libc.so.1
-# Supply native implementations for libraries requested by upstream makefiles.
+# supply native implementations for libraries requested by upstream makefiles
 ar rcs "$p/lib/libm.a"
 ar rcs "$p/lib/libiconv.a"
 "$cc" $f -c "$s/fossa64/runtime.c" -o "$b/runtime.o"
 if [ ! -f "$b/source/netsurf/Makefile" ]; then cp -a "$s/netsurf" "$b/source/"; fi
 cp "$s/fossa64/Makefile.config" "$b/source/netsurf/Makefile.config"
-# Hold native libraries in a group: their dependency graph contains cycles.
+# hold native libraries in a group: their dependency graph contains cycles
 link="-flto -Os $(cat "$os/src/mk/dynamic.flags") -no-pie -Wl,--gc-sections -Wl,--wrap=main $os/src/build/musl/sysroot/lib/Scrt1.o $b/runtime.o -L$p/lib -L$x/lib -L$root/build/libz -L$tls -Wl,--whole-archive $p/lib/libnsfb.a -Wl,--no-whole-archive -Wl,--start-group $os/src/build/musl/sysroot/lib/libc.so.1 -lcss -ldom -lhubbub -lparserutils -lwapcaplet -lnsutils -lnspsl -lutf8proc -lnsbmp -lnsgif -lsvgtiny -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lexpat -lxcb-shm -lxcb-image -lxcb-icccm -lxcb-keysyms -lxcb-util -lxcb -lXau -lfreetype -lpng -ljpeg -lz -liconv -lgcc -Wl,--end-group"
 CFLAGS="$f" \
     build_component "PKG NetSurf XCB" make -j8 -C "$b/source/netsurf" \
@@ -199,7 +199,7 @@ cp "$b/source/netsurf/frontends/framebuffer/res/en/Messages" "$b/resources/Messa
 python3 - "$b/netsurf" <<'CHECK_SIZE'
 from pathlib import Path
 import sys
-# 12 direct + 1024 single-indirect + 1024*1024 double-indirect blocks.
+# 12 direct + 1024 single indirect + 1024*1024 double indirect blocks
 limit = (12 + 1024 + 1024 * 1024) * 4096
 size = Path(sys.argv[1]).stat().st_size
 if size > limit:

@@ -1,4 +1,4 @@
-# Local paths belong in local.mk or on the command line.
+# local paths belong in local.mk or on the command line
 .DEFAULT_GOAL := help
 -include local.mk
 FOSSA64_SRC ?= ../fossa64
@@ -11,9 +11,9 @@ HOST_CC ?= cc
 CC := gcc
 export HOST_CC CC
 PORTS := $(sort $(notdir $(patsubst %/,%,$(dir $(wildcard ports/*/Makefile)))))
-# Public port names start independent make processes that share the SDK
-# and host binaries. Schedule those entry points in order. The inner builds
-# still use the jobserver for parallel compilation.
+# public port names start independent make processes that share the SDK
+# and host binaries. schedule those entry points in order. the inner builds
+# still use the jobserver for parallel compilation
 ifneq ($(filter $(PORTS),$(MAKECMDGOALS)),)
 .NOTPARALLEL:
 endif

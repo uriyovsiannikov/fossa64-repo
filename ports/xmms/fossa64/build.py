@@ -9,7 +9,7 @@ PREFIX=BUILD/'prefix'
 CC=SRC/'fossa64/cc'
 env=dict(os.environ,CC=str(CC))
 for key,value in {'char':1,'short':2,'int':4,'long':8,'long_long':8,'void_p':8}.items():env['ac_cv_sizeof_'+key]=str(value)
-# x86-64 musl/GCC properties: configure must never execute target binaries.
+# x86-64 musl/GCC properties: configure must never execute target binaries
 for key,value in {
  'ac_cv_c_bigendian':'no', 'glib_cv_has__inline':'yes',
  'glib_cv_has__inline__':'yes', 'glib_cv_hasinline':'yes',
@@ -36,7 +36,7 @@ def make(path, *targets):
  makefile = (path / 'Makefile').read_text()
  source = Path(re.search(r'^srcdir\s*=\s*(.+)$', makefile, re.M)[1])
  top = Path(re.search(r'^top_srcdir\s*=\s*(.+)$', makefile, re.M)[1])
- # These generated files ship with the releases and use their original tools.
+ # these generated files ship with the releases and use their original tools
  generated = [source / 'Makefile.in', top / 'configure', top / 'aclocal.m4', top / 'config.h.in']
  if source == SRC / 'deps/gtk+-1.2.10/gtk':
   generated.extend(source / name for name in ('gtkmarshal.c', 'gtkmarshal.h', 'stamp-gtkmarshal.h'))
@@ -66,7 +66,7 @@ for name in ['libxmms','Input/wav','Input/mpg123']:
  p=player/name/'config.h'
  if p.exists():p.write_text((player/'config.h').read_text())
  make(player/name,{'libxmms':'libxmms.la','Input/wav':'libwav.la','Input/mpg123':'libmpg123.la'}[name])
-# Build objects only: upstream's final link expects dlopen, shared plugins and libm.
+# build objects only: upstream's final link expects dlopen, shared plugins and libm
 makefile=(player/'xmms/Makefile').read_text().replace('\\\n',' ')
 objects=re.search(r'^am_xmms_OBJECTS = (.+)$',makefile,re.M)[1].replace('$(OBJEXT)','o').split()
 make(player/'xmms',*objects)
