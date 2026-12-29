@@ -139,10 +139,6 @@ def main() -> None:
 
     host = os.environ.get("PKG_PUBLISH_HOST", "pkgpublish@48.102.169.100")
     key = Path(os.environ.get("PKG_PUBLISH_KEY", "~/.ssh/fossa64_pkg_publish")).expanduser()
-    if "PKG_PUBLISH_KEY" not in os.environ and not key.exists():
-        legacy = Path.home() / ".ssh/opensillicon_pkg_publish"
-        if legacy.is_file():
-            key = legacy
     if not key.is_file():
         fail(f"SSH key not found: {key}")
     ssh = ssh_prefix(key)
