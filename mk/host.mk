@@ -33,3 +33,7 @@ pkg-from-stage: build/pkg/pkg-build
 		{ echo 'pkg-from-stage requires PKG_NAME, PKG_VERSION and PKG_STAGE' >&2; exit 2; }
 	$< "$(PKG_NAME)" "$(PKG_VERSION)" "$(PKG_STAGE)" \
 		$(ARCHIVES)/$(PKG_NAME)-$(PKG_VERSION).spkg "$(PKG_DESCRIPTION)"
+
+.PHONY: pkg-check
+pkg-check: tools
+	python3 scripts/pkg-check.py
