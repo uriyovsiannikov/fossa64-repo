@@ -1,7 +1,2 @@
-ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../../../../..)
-PACKAGE := src/tools/pkg/repo/_pkges/xclock-1.2.0.spkg
-.DEFAULT_GOAL := all
-.PHONY: all
-
-all:
-	$(MAKE) -C $(ROOT) $(PACKAGE)
+PACKAGE := xclock-1.2.0.spkg
+include ../../mk/port.mk

@@ -1,10 +1,9 @@
-ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../../../../..)
+include ../../mk/port.mk
 NAME := sysupgrade
 VERSION := 1.1.0
 DESCRIPTION := Signed Fossa64 kernel updater
-STAGE := $(ROOT)/src/build/pkg/sysupgrade-stage
+STAGE := $(ROOT)/build/pkg/sysupgrade-stage
 
-.DEFAULT_GOAL := all
 .PHONY: all clean
 
 all:

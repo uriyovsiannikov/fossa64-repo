@@ -1,7 +1,2 @@
-ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../../../../..)
-PACKAGE := src/tools/pkg/repo/_pkges/twm-1.0.2.spkg
-.DEFAULT_GOAL := all
-.PHONY: all
-
-all:
-	$(MAKE) -C $(ROOT) $(PACKAGE)
+PACKAGE := twm-1.0.2.spkg
+include ../../mk/port.mk

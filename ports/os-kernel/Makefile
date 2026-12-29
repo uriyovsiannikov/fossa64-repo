@@ -1,11 +1,10 @@
-ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../../../../..)
+include ../../mk/port.mk
 NAME := os-kernel
 VERSION ?= $(shell date -u +%Y%m%d%H%M%S)
 DESCRIPTION := Fossa64 signed kernel and initramfs release
-STAGE := $(ROOT)/src/build/pkg/os-kernel-stage
+STAGE := $(ROOT)/build/pkg/os-kernel-stage
 SIGNING_KEY ?= $(HOME)/.config/fossa64/sysupgrade-signing.pem
 
-.DEFAULT_GOAL := all
 .PHONY: all clean
 
 all:
