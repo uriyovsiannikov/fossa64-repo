@@ -1,14 +1,14 @@
 #!/bin/sh
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../../../../../.." && pwd)
-make -C "$root" src/build/musl/sysroot/lib/libc.so.1
-dynamic_flags=$(cat "$root/src/mk/dynamic.flags")
+root=$FOSSA64_REPO
+os=$FOSSA64_SRC
+dynamic_flags=$(cat "$os/src/mk/dynamic.flags")
 cc=${CC:-gcc}
-port="$root/src/tools/pkg/repo/_src/nano/upstream"
-out="$root/src/build/nano"
+port="$root/ports/nano/upstream"
+out="$root/build/nano"
 mkdir -p "$out/app"
 cflags='-D_GNU_SOURCE -O2 -std=gnu11 -ffreestanding -fno-builtin -fno-stack-protector -fPIC -m64 -mno-red-zone'
-cppflags="-nostdinc -I$root/src/build/musl/sysroot/include -isystem $($cc -print-file-name=include)"
+cppflags="-nostdinc -I$os/src/build/musl/sysroot/include -isystem $($cc -print-file-name=include)"
 cp "$port/config.h" "$out/app/config.h"
 printf '#define REVISION "9.3 (Fossa64)"\n' > "$out/app/revision.h"
 for source in "$port"/src/*.c; do
@@ -16,9 +16,9 @@ for source in "$port"/src/*.c; do
 	extra=
 	if [ "$name" = nano ]; then extra=-Dmain=nano_main; fi
 	"$cc" $cflags $cppflags -U__linux__ -DFOSSA64 -DHAVE_CONFIG_H $extra \
-		-I"$out/app" -I"$out/ncurses/include" -c "$source" -o "$out/app/$name.o"
+		-I"$out/app" -I"$os/src/build/ncurses/target/include" -c "$source" -o "$out/app/$name.o"
 done
 "$cc" $cflags $cppflags -c "$port/main.c" -o "$out/app/port_main.o"
-"$cc" $dynamic_flags -pie "$root/src/build/musl/sysroot/lib/Scrt1.o" "$out"/app/*.o \
-	-Wl,--start-group "$out/ncurses/lib/libncurses.a" "$root/src/build/musl/sysroot/lib/libc.so.1" \
+"$cc" $dynamic_flags -pie "$os/src/build/musl/sysroot/lib/Scrt1.o" "$out"/app/*.o \
+	-Wl,--start-group "$os/src/build/ncurses/target/lib/libncurses.a" "$os/src/build/musl/sysroot/lib/libc.so.1" \
 	-Wl,--end-group -lgcc -o "$out/nano"

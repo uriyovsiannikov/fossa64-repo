@@ -1,21 +1,22 @@
 #!/bin/sh
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../../../../../.." && pwd)
-make -C "$root" src/build/musl/sysroot/lib/libc.so.1
-dynamic_flags=$(cat "$root/src/mk/dynamic.flags")
-src="$root/src/tools/pkg/repo/_src/hexedit/upstream"
-out="$root/src/build/hexedit"
-stage="$root/src/build/pkg/hexedit-stage"
+root=$FOSSA64_REPO
+os=$FOSSA64_SRC
+make -C "$root" sdk
+dynamic_flags=$(cat "$os/src/mk/dynamic.flags")
+src="$root/ports/hexedit/upstream"
+out="$root/build/hexedit"
+stage="$root/build/pkg/hexedit-stage"
 cc=${CC:-gcc}
 mkdir -p "$out" "$stage/usr/bin" "$stage/usr/share/licenses/hexedit" "$stage/usr/share/man/man1"
-cflags="-std=c99 -O2 -DNDEBUG -D_POSIX_C_SOURCE=200809L -DFOSSA64 -ffreestanding -fno-builtin -fno-stack-protector -fPIC -m64 -mno-red-zone -nostdinc -I$root/src/include -I$root/src/build/musl/sysroot/include -I$root/src/user/thirdparty/musl/fossa64/overlay"
+cflags="-std=c99 -O2 -DNDEBUG -D_POSIX_C_SOURCE=200809L -DFOSSA64 -ffreestanding -fno-builtin -fno-stack-protector -fPIC -m64 -mno-red-zone -nostdinc -I$os/src/include -I$os/src/build/musl/sysroot/include -I$os/src/user/thirdparty/musl/fossa64/overlay"
 for file in hx editor charbuf util undo; do
 	$cc $cflags -DHX_VERSION='"1.0.0"' -DHX_GIT_HASH='"fossa64"' \
 		-isystem "$($cc -print-file-name=include)" -I"$src" -c "$src/$file.c" -o "$out/$file.o"
 done
 $cc $dynamic_flags -pie \
-	"$root/src/build/musl/sysroot/lib/Scrt1.o" "$out/hx.o" "$out/editor.o" "$out/charbuf.o" "$out/util.o" "$out/undo.o" \
-	"$root/src/build/musl/sysroot/lib/libc.so.1" -lgcc -o "$out/hexedit"
+	"$os/src/build/musl/sysroot/lib/Scrt1.o" "$out/hx.o" "$out/editor.o" "$out/charbuf.o" "$out/util.o" "$out/undo.o" \
+	"$os/src/build/musl/sysroot/lib/libc.so.1" -lgcc -o "$out/hexedit"
 install -m 755 "$out/hexedit" "$stage/usr/bin/hexedit"
 install -m 644 "$src/LICENSE" "$stage/usr/share/licenses/hexedit/LICENSE"
 install -m 644 "$src/hx.1" "$stage/usr/share/man/man1/hexedit.1"

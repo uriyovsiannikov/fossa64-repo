@@ -1,13 +1,13 @@
 #!/bin/sh
 set -eu
-root=$(CDPATH= cd -- "$(dirname -- "$0")/../../../../../.." && pwd)
-make -C "$root" src/build/musl/sysroot/lib/libc.so.1
-dynamic_flags=$(cat "$root/src/mk/dynamic.flags")
+root=$FOSSA64_REPO
+os=$FOSSA64_SRC
+dynamic_flags=$(cat "$os/src/mk/dynamic.flags")
 cc=${CC:-gcc}
-source="$root/src/tools/pkg/repo/_src/htop"
-out="$root/src/build/htop"
-curses="$root/src/build/nano/ncurses"
-libc="$root/src/build/musl/sysroot/lib"
+source="$root/ports/htop"
+out="$root/build/htop"
+curses="$os/src/build/ncurses/target"
+libc="$os/src/build/musl/sysroot/lib"
 
 mkdir -p "$out"
 cd "$source"
@@ -25,8 +25,8 @@ for file in htop.c $files; do
     object="$out/$(printf '%s' "${file%.c}" | tr / _).o"
     "$cc" -std=gnu11 -O2 -DNDEBUG -D_GNU_SOURCE -ffreestanding -fno-builtin -fno-stack-protector \
         -fPIC -m64 -mno-red-zone -U__linux__ -nostdinc \
-        -Ifossa64 -Iupstream -Iupstream/unsupported -I"$root/src/include" \
-        -I"$root/src/build/musl/sysroot/include" -I"$curses/include" \
+        -Ifossa64 -Iupstream -Iupstream/unsupported -I"$os/src/include" \
+        -I"$os/src/build/musl/sysroot/include" -I"$curses/include" \
         -isystem "$("$cc" -print-file-name=include)" -c "$file" -o "$object"
     set -- "$@" "$object"
 done
