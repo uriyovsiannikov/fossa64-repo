@@ -1,1 +1,1 @@
-SUBDIRS = src opensillicon
+SUBDIRS = src fossa64

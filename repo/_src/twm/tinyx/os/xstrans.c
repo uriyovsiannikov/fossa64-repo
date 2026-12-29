@@ -6,7 +6,7 @@
 
 #define TRANS_SERVER
 #define XSERV_t
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 #define NO_TCP_H 1
 #define HAVE_SOCKLEN_T 1
 #endif

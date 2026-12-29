@@ -6,15 +6,15 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include "opensillicon.h"
-#include <sys/opensillicon.h>
+#include "fossa64.h"
+#include <sys/fossa64.h>
 
 static void
-opensilliconFramebufferPresent(ScreenPtr pScreen, shadowBufPtr pBuf)
+fossa64FramebufferPresent(ScreenPtr pScreen, shadowBufPtr pBuf)
 {
 	KdScreenPriv(pScreen);
 	KdScreenInfo *screen = pScreenPriv->screen;
-	OpenSilliconCard *card = screen->card->driver;
+	Fossa64Card *card = screen->card->driver;
 	RegionPtr damage = shadowDamage(pBuf);
 	BoxPtr boxes;
 	int count;
@@ -45,18 +45,18 @@ opensilliconFramebufferPresent(ScreenPtr pScreen, shadowBufPtr pBuf)
 			.source_pitch = card->info.pitch
 		};
 		if (os_framebuffer_present_rect(&rect) < 0) {
-			ErrorF("OpenSillicon: framebuffer present syscall failed\n");
+			ErrorF("Fossa64: framebuffer present syscall failed\n");
 			return;
 		}
 	}
 }
 
 static void *
-opensilliconWindow(ScreenPtr pScreen, CARD32 row, CARD32 offset, int mode,
+fossa64Window(ScreenPtr pScreen, CARD32 row, CARD32 offset, int mode,
 	CARD32 *size, void *closure)
 {
 	KdScreenPriv(pScreen);
-	OpenSilliconCard *card = pScreenPriv->card->driver;
+	Fossa64Card *card = pScreenPriv->card->driver;
 	uint64_t row_offset;
 
 	(void)closure;
@@ -71,9 +71,9 @@ opensilliconWindow(ScreenPtr pScreen, CARD32 row, CARD32 offset, int mode,
 }
 
 Bool
-opensilliconCardInit(KdCardInfo *card)
+fossa64CardInit(KdCardInfo *card)
 {
-	OpenSilliconCard *priv = calloc(1, sizeof(*priv));
+	Fossa64Card *priv = calloc(1, sizeof(*priv));
 	struct os_framebuffer_info *info;
 
 	if (priv == NULL)
@@ -100,9 +100,9 @@ opensilliconCardInit(KdCardInfo *card)
 }
 
 Bool
-opensilliconScreenInit(KdScreenInfo *screen)
+fossa64ScreenInit(KdScreenInfo *screen)
 {
-	OpenSilliconCard *card = screen->card->driver;
+	Fossa64Card *card = screen->card->driver;
 	struct os_framebuffer_info *info = &card->info;
 	uint32_t red_mask, green_mask, blue_mask;
 
@@ -139,29 +139,29 @@ opensilliconScreenInit(KdScreenInfo *screen)
 }
 
 Bool
-opensilliconFinishInitScreen(ScreenPtr pScreen)
+fossa64FinishInitScreen(ScreenPtr pScreen)
 {
 	return shadowSetup(pScreen);
 }
 
 Bool
-opensilliconCreateResources(ScreenPtr pScreen)
+fossa64CreateResources(ScreenPtr pScreen)
 {
 	return KdShadowSet(pScreen, RR_Rotate_0,
-	    opensilliconFramebufferPresent, opensilliconWindow);
+	    fossa64FramebufferPresent, fossa64Window);
 }
 
 void
-opensilliconScreenFini(KdScreenInfo *screen)
+fossa64ScreenFini(KdScreenInfo *screen)
 {
 	KdShadowFbFree(screen);
 	screen->fb.frameBuffer = NULL;
 	screen->fb.shadow = FALSE;
-	((OpenSilliconCard *)screen->card->driver)->pixels = NULL;
+	((Fossa64Card *)screen->card->driver)->pixels = NULL;
 }
 
 void
-opensilliconCardFini(KdCardInfo *card)
+fossa64CardFini(KdCardInfo *card)
 {
 	free(card->driver);
 	card->driver = NULL;

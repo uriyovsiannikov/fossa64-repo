@@ -157,7 +157,7 @@ InitConnectionLimits(void)
 
 
 
-    /* OpenSillicon currently provides a fixed 32-descriptor table. */
+    /* Fossa64 currently provides a fixed 32-descriptor table. */
     lastfdesc = 31;
 
 

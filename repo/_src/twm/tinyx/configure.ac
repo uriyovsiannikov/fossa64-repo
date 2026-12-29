@@ -85,8 +85,8 @@ OSNAME=`uname -srm`
 AC_DEFINE_UNQUOTED(OSNAME, "$OSNAME", 
 	[Define to OS Name string to display for build OS in Xorg log])
 
-DEFAULT_VENDOR_NAME="OpenSillicon"
-DEFAULT_VENDOR_NAME_SHORT="OpenSillicon"
+DEFAULT_VENDOR_NAME="Fossa64"
+DEFAULT_VENDOR_NAME_SHORT="Fossa64"
 VERSION_MAJOR=1
 VERSION_MINOR=0
 VERSION_PATCH=0
@@ -123,14 +123,14 @@ dnl Extensions.
 
 dnl kdrive and its subsystems
 AC_ARG_ENABLE(kdrive,         AS_HELP_STRING([--enable-kdrive], [Build kdrive servers (default: yes)]), [KDRIVE=$enableval], [KDRIVE=yes])
-AC_ARG_ENABLE(xopensillicon,  AS_HELP_STRING([--enable-xopensillicon], [Build the OpenSillicon framebuffer server (default: no)]), [XOPENSILLICON=$enableval], [XOPENSILLICON=no])
-AC_ARG_VAR([OPEN_SILLICON_LIBS], [Target static runtime libraries for X])
-AC_ARG_VAR([OPEN_SILLICON_CRT0], [Target startup object for X])
-AC_ARG_VAR([OPEN_SILLICON_LDFLAGS], [Target linker flags for X])
-if test "x$XOPENSILLICON" = "xyes"; then
-	AC_DEFINE(OPEN_SILLICON, 1, [Build for the OpenSillicon OS backend])
+AC_ARG_ENABLE(xfossa64,  AS_HELP_STRING([--enable-xfossa64], [Build the Fossa64 framebuffer server (default: no)]), [XFOSSA64=$enableval], [XFOSSA64=no])
+AC_ARG_VAR([FOSSA64_LIBS], [Target static runtime libraries for X])
+AC_ARG_VAR([FOSSA64_CRT0], [Target startup object for X])
+AC_ARG_VAR([FOSSA64_LDFLAGS], [Target linker flags for X])
+if test "x$XFOSSA64" = "xyes"; then
+	AC_DEFINE(FOSSA64, 1, [Build for the Fossa64 OS backend])
 fi
-AM_CONDITIONAL(OPEN_SILLICON, [test "x$XOPENSILLICON" = xyes])
+AM_CONDITIONAL(FOSSA64, [test "x$XFOSSA64" = xyes])
 
 
 AC_DEFINE(UNIXCONN, 1, [Support UNIX socket connections])
@@ -192,7 +192,7 @@ AC_SUBST([VENDOR_STRING_SHORT])
 AC_SUBST([VENDOR_RELEASE])
 AC_SUBST([VENDOR_MAN_VERSION])
 
-if test "x$XOPENSILLICON" != "xyes"; then
+if test "x$XFOSSA64" != "xyes"; then
 	AC_DEFINE(SMART_SCHEDULE, 1, [Include time-based scheduler])
 fi
 AM_CONDITIONAL(DEBUG, test "x$DEBUGGING" = xyes)
@@ -216,13 +216,13 @@ PKG_CHECK_MODULES([XSERVERCFLAGS], [$REQUIRED_MODULES $REQUIRED_LIBS])
 PKG_CHECK_MODULES([XSERVERLIBS], [$REQUIRED_LIBS])
 
 XSERVER_CFLAGS="${XSERVERCFLAGS_CFLAGS}"
-if test "x$XOPENSILLICON" = "xyes" && test -n "$OPEN_SILLICON_LIBS"; then
-	XSERVER_LIBS="$OPEN_SILLICON_LIBS"
+if test "x$XFOSSA64" = "xyes" && test -n "$FOSSA64_LIBS"; then
+	XSERVER_LIBS="$FOSSA64_LIBS"
 else
 	XSERVER_LIBS="${XSERVERLIBS_LIBS} ${SYS_LIBS} -lm"
 fi
-AC_SUBST([OPEN_SILLICON_CRT0])
-AC_SUBST([OPEN_SILLICON_LDFLAGS])
+AC_SUBST([FOSSA64_CRT0])
+AC_SUBST([FOSSA64_LDFLAGS])
 AC_SUBST([SYS_LIBS])
 
 AC_CHECK_FUNCS([clock_gettime], [have_clock_gettime=yes],
@@ -231,7 +231,7 @@ AC_CHECK_FUNCS([clock_gettime], [have_clock_gettime=yes],
 
 AC_MSG_CHECKING([for a useful monotonic clock ...])
 
-if test "x$XOPENSILLICON" = "xyes"; then
+if test "x$XFOSSA64" = "xyes"; then
 	# libc provides CLOCK_MONOTONIC, but configure cannot execute target code.
 	MONOTONIC_CLOCK=yes
 	LIBS=""
@@ -268,8 +268,8 @@ if test "x$MONOTONIC_CLOCK" = xyes; then
 fi
 
 XSERVER_CFLAGS="$XSERVER_CFLAGS $CORE_INCS $XEXT_INC $DAMAGE_INC $FIXES_INC $MI_INC $MIEXT_SHADOW_INC $MIEXT_LAYER_INC $MIEXT_DAMAGE_INC $RENDER_INC $RANDR_INC $FB_INC"
-if test "x$XOPENSILLICON" = "xyes"; then
-	XSERVER_CFLAGS="$XSERVER_CFLAGS -DOPEN_SILLICON"
+if test "x$XFOSSA64" = "xyes"; then
+	XSERVER_CFLAGS="$XSERVER_CFLAGS -DFOSSA64"
 fi
 AC_DEFINE_UNQUOTED(X_BYTE_ORDER,[$ENDIAN],[Endian order])
 
@@ -285,8 +285,8 @@ AM_CONDITIONAL(KDRIVE, [test x$KDRIVE = xyes])
 if test "$KDRIVE" = yes; then
     AC_DEFINE(KDRIVESERVER,1,[Build Kdrive X server])
     AC_DEFINE(KDRIVEDDXACTIONS,,[Build kdrive ddx])
-    if test "x$XOPENSILLICON" = "xyes"; then
-        AC_DEFINE(KDRIVEOPENSILLICON, 1, [Build OpenSillicon KDrive server])
+    if test "x$XFOSSA64" = "xyes"; then
+        AC_DEFINE(KDRIVEFOSSA64, 1, [Build Fossa64 KDrive server])
     fi
 
     # damage shadow extension fb mi
@@ -310,7 +310,7 @@ AC_SUBST(KDRIVE_PURE_INCS)
 AC_SUBST(KDRIVE_CFLAGS)
 AC_SUBST(KDRIVE_PURE_LIBS)
 AC_SUBST(KDRIVE_LIBS)
-AM_CONDITIONAL(KDRIVEOPENSILLICON, [test "x$XOPENSILLICON" = xyes -a "x$KDRIVE" = xyes])
+AM_CONDITIONAL(KDRIVEFOSSA64, [test "x$XFOSSA64" = xyes -a "x$KDRIVE" = xyes])
 
 dnl and the rest of these are generic, so they're in config.h
 
@@ -389,7 +389,7 @@ render/Makefile
 Xext/Makefile
 xfixes/Makefile
 kdrive/Makefile
-kdrive/opensillicon/Makefile
+kdrive/fossa64/Makefile
 kdrive/src/Makefile
 ])
 AC_OUTPUT

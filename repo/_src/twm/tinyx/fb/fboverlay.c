@@ -30,7 +30,7 @@
 
 #include "fb.h"
 #include "fboverlay.h"
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 #include "shmint.h"
 #endif
 
@@ -393,7 +393,7 @@ fbOverlayFinishScreenInit(ScreenPtr pScreen,
         ))
         return FALSE;
     /* MI thinks there's no frame buffer */
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
     ShmRegisterFbFuncs(pScreen);
 #endif
     pScreen->minInstalledCmaps = 1;

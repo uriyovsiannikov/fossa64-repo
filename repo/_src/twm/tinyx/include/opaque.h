@@ -55,13 +55,13 @@ extern Bool PartialNetwork;
 #ifndef NOLOGOHACK
 extern int logoScreenSaver;
 #endif
-#if defined(RLIMIT_DATA) && !defined(OPEN_SILLICON)
+#if defined(RLIMIT_DATA) && !defined(FOSSA64)
 extern int limitDataSpace;
 #endif
-#if defined(RLIMIT_STACK) && !defined(OPEN_SILLICON)
+#if defined(RLIMIT_STACK) && !defined(FOSSA64)
 extern int limitStackSpace;
 #endif
-#if defined(RLIMIT_NOFILE) && !defined(OPEN_SILLICON)
+#if defined(RLIMIT_NOFILE) && !defined(FOSSA64)
 extern int limitNoFile;
 #endif
 extern Bool defeatAccessControl;

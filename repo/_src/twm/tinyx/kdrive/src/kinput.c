@@ -176,7 +176,7 @@ static void KdAddFd(int fd)
 	sigemptyset(&act.sa_mask);
 	sigaddset(&act.sa_mask, SIGIO);
 	sigaddset(&act.sa_mask, SIGALRM);
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 	sigaddset(&act.sa_mask, SIGVTALRM);
 #endif
 	sigaction(SIGIO, &act, 0);

@@ -64,7 +64,7 @@ Equipment Corporation.
 #include "dixfontstr.h"
 #include "closestr.h"
 
-#if defined(KDRIVESERVER) || defined(OPEN_SILLICON)
+#if defined(KDRIVESERVER) || defined(FOSSA64)
 extern void BuiltinRegisterFpeFunctions(void);
 #endif
 
@@ -1855,7 +1855,7 @@ InitFonts()
     patternCache = MakeFontPatternCache();
 
     {
-#if defined(KDRIVESERVER) || defined(OPEN_SILLICON)
+#if defined(KDRIVESERVER) || defined(FOSSA64)
         BuiltinRegisterFpeFunctions();
 #endif
         FontFileRegisterFpeFunctions();

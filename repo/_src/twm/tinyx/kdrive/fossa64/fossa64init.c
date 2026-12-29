@@ -8,27 +8,27 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 
-#include "opensillicon.h"
+#include "fossa64.h"
 #include "kkeymap.h"
 #include "abi/input.h"
 #include "abi/ioctl.h"
-#include <sys/opensillicon.h>
+#include <sys/fossa64.h>
 
-#define OPENSILLICON_MAX_SCAN_CODE 0x6fU
+#define FOSSA64_MAX_SCAN_CODE 0x6fU
 
-static int opensilliconInputClaimed;
+static int fossa64InputClaimed;
 
-static const KdCardFuncs opensilliconFuncs = {
-	opensilliconCardInit,
-	opensilliconScreenInit,
-	0, opensilliconFinishInitScreen, opensilliconCreateResources,
+static const KdCardFuncs fossa64Funcs = {
+	fossa64CardInit,
+	fossa64ScreenInit,
+	0, fossa64FinishInitScreen, fossa64CreateResources,
 	0, 0, 0, 0,
-	opensilliconScreenFini, opensilliconCardFini,
+	fossa64ScreenFini, fossa64CardFini,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 
 static void
-opensilliconSetKey(unsigned int scan, KeySym plain, KeySym shifted)
+fossa64SetKey(unsigned int scan, KeySym plain, KeySym shifted)
 {
 	KeySym *key = &kdKeymap[scan * KD_MAX_WIDTH];
 
@@ -40,7 +40,7 @@ opensilliconSetKey(unsigned int scan, KeySym plain, KeySym shifted)
  * event API only accepts one byte; use its navigation key codes for the E0
  * keys, and synthetic codes for Print Screen, modifiers, and keypad keys. */
 static unsigned int
-opensilliconScanCode(const struct os_keyboard_event *event)
+fossa64ScanCode(const struct os_keyboard_event *event)
 {
 	if (!event->extended)
 		return event->scancode;
@@ -51,7 +51,7 @@ opensilliconScanCode(const struct os_keyboard_event *event)
 	case 0x38: return 0x63; /* right alt */
 	case 0x37: return 0x64; /* Print Screen */
 	case OS_KEYBOARD_PAUSE_SCANCODE: return 0x65; /* synthetic Pause make */
-	case 0x2a: return OPENSILLICON_MAX_SCAN_CODE + 1; /* fake shift */
+	case 0x2a: return FOSSA64_MAX_SCAN_CODE + 1; /* fake shift */
 	case 0x47: return 0x66; /* home */
 	case 0x48: return 0x67; /* up */
 	case 0x49: return 0x68; /* page up */
@@ -62,12 +62,12 @@ opensilliconScanCode(const struct os_keyboard_event *event)
 	case 0x51: return 0x6d; /* page down */
 	case 0x52: return 0x6e; /* insert */
 	case 0x53: return 0x6f; /* delete */
-	default: return OPENSILLICON_MAX_SCAN_CODE + 1;
+	default: return FOSSA64_MAX_SCAN_CODE + 1;
 	}
 }
 
 static void
-opensilliconKeyboardLoad(void)
+fossa64KeyboardLoad(void)
 {
 	static const KeySym letters[26] = {
 		XK_a, XK_b, XK_c, XK_d, XK_e, XK_f, XK_g, XK_h, XK_i,
@@ -116,113 +116,113 @@ opensilliconKeyboardLoad(void)
 	for (unsigned int i = 0; i < KD_MAX_LENGTH * KD_MAX_WIDTH; i++)
 		kdKeymap[i] = NoSymbol;
 	for (unsigned int i = 0; i < 26; i++)
-		opensilliconSetKey(letter_scans[i], letters[i], letters[i] -
+		fossa64SetKey(letter_scans[i], letters[i], letters[i] -
 		    (XK_a - XK_A));
 	for (unsigned int i = 0; i < 10; i++)
-		opensilliconSetKey(digit_scans[i], digits[i], shifted_digits[i]);
+		fossa64SetKey(digit_scans[i], digits[i], shifted_digits[i]);
 	for (unsigned int i = 0; i < 11; i++)
-		opensilliconSetKey(punctuation_scans[i], punctuation[i][0],
+		fossa64SetKey(punctuation_scans[i], punctuation[i][0],
 		    punctuation[i][1]);
 	for (unsigned int i = 0; i < sizeof(keypad) / sizeof(keypad[0]); i++)
-		opensilliconSetKey(keypad[i].scan, keypad[i].symbol,
+		fossa64SetKey(keypad[i].scan, keypad[i].symbol,
 		    keypad[i].symbol);
-	opensilliconSetKey(0x01, XK_Escape, NoSymbol);
-	opensilliconSetKey(0x0e, XK_BackSpace, NoSymbol);
-	opensilliconSetKey(0x0f, XK_Tab, NoSymbol);
-	opensilliconSetKey(0x1c, XK_Return, NoSymbol);
-	opensilliconSetKey(0x1d, XK_Control_L, NoSymbol);
-	opensilliconSetKey(0x2a, XK_Shift_L, NoSymbol);
-	opensilliconSetKey(0x36, XK_Shift_R, NoSymbol);
-	opensilliconSetKey(0x38, XK_Alt_L, NoSymbol);
-	opensilliconSetKey(0x39, XK_space, NoSymbol);
-	opensilliconSetKey(0x3a, XK_Caps_Lock, NoSymbol);
-	opensilliconSetKey(0x3b, XK_F1, NoSymbol);
-	opensilliconSetKey(0x3c, XK_F2, NoSymbol);
-	opensilliconSetKey(0x3d, XK_F3, NoSymbol);
-	opensilliconSetKey(0x3e, XK_F4, NoSymbol);
-	opensilliconSetKey(0x3f, XK_F5, NoSymbol);
-	opensilliconSetKey(0x40, XK_F6, NoSymbol);
-	opensilliconSetKey(0x41, XK_F7, NoSymbol);
-	opensilliconSetKey(0x42, XK_F8, NoSymbol);
-	opensilliconSetKey(0x43, XK_F9, NoSymbol);
-	opensilliconSetKey(0x44, XK_F10, NoSymbol);
-	opensilliconSetKey(0x45, XK_Num_Lock, NoSymbol);
-	opensilliconSetKey(0x46, XK_Scroll_Lock, NoSymbol);
-	opensilliconSetKey(0x60, XK_KP_Enter, NoSymbol);
-	opensilliconSetKey(0x61, XK_Control_R, NoSymbol);
-	opensilliconSetKey(0x62, XK_KP_Divide, NoSymbol);
-	opensilliconSetKey(0x63, XK_Alt_R, NoSymbol);
-	opensilliconSetKey(0x64, XK_Print, NoSymbol);
-	opensilliconSetKey(0x65, XK_Pause, NoSymbol);
+	fossa64SetKey(0x01, XK_Escape, NoSymbol);
+	fossa64SetKey(0x0e, XK_BackSpace, NoSymbol);
+	fossa64SetKey(0x0f, XK_Tab, NoSymbol);
+	fossa64SetKey(0x1c, XK_Return, NoSymbol);
+	fossa64SetKey(0x1d, XK_Control_L, NoSymbol);
+	fossa64SetKey(0x2a, XK_Shift_L, NoSymbol);
+	fossa64SetKey(0x36, XK_Shift_R, NoSymbol);
+	fossa64SetKey(0x38, XK_Alt_L, NoSymbol);
+	fossa64SetKey(0x39, XK_space, NoSymbol);
+	fossa64SetKey(0x3a, XK_Caps_Lock, NoSymbol);
+	fossa64SetKey(0x3b, XK_F1, NoSymbol);
+	fossa64SetKey(0x3c, XK_F2, NoSymbol);
+	fossa64SetKey(0x3d, XK_F3, NoSymbol);
+	fossa64SetKey(0x3e, XK_F4, NoSymbol);
+	fossa64SetKey(0x3f, XK_F5, NoSymbol);
+	fossa64SetKey(0x40, XK_F6, NoSymbol);
+	fossa64SetKey(0x41, XK_F7, NoSymbol);
+	fossa64SetKey(0x42, XK_F8, NoSymbol);
+	fossa64SetKey(0x43, XK_F9, NoSymbol);
+	fossa64SetKey(0x44, XK_F10, NoSymbol);
+	fossa64SetKey(0x45, XK_Num_Lock, NoSymbol);
+	fossa64SetKey(0x46, XK_Scroll_Lock, NoSymbol);
+	fossa64SetKey(0x60, XK_KP_Enter, NoSymbol);
+	fossa64SetKey(0x61, XK_Control_R, NoSymbol);
+	fossa64SetKey(0x62, XK_KP_Divide, NoSymbol);
+	fossa64SetKey(0x63, XK_Alt_R, NoSymbol);
+	fossa64SetKey(0x64, XK_Print, NoSymbol);
+	fossa64SetKey(0x65, XK_Pause, NoSymbol);
 	/* These codes match KDrive's keypad-to-navigation remapping table. */
-	opensilliconSetKey(0x66, XK_Home, NoSymbol);
-	opensilliconSetKey(0x67, XK_Up, NoSymbol);
-	opensilliconSetKey(0x68, XK_Page_Up, NoSymbol);
-	opensilliconSetKey(0x69, XK_Left, NoSymbol);
-	opensilliconSetKey(0x6a, XK_Right, NoSymbol);
-	opensilliconSetKey(0x6b, XK_End, NoSymbol);
-	opensilliconSetKey(0x6c, XK_Down, NoSymbol);
-	opensilliconSetKey(0x6d, XK_Page_Down, NoSymbol);
-	opensilliconSetKey(0x6e, XK_Insert, NoSymbol);
-	opensilliconSetKey(0x6f, XK_Delete, NoSymbol);
-	opensilliconSetKey(0x57, XK_F11, NoSymbol);
-	opensilliconSetKey(0x58, XK_F12, NoSymbol);
+	fossa64SetKey(0x66, XK_Home, NoSymbol);
+	fossa64SetKey(0x67, XK_Up, NoSymbol);
+	fossa64SetKey(0x68, XK_Page_Up, NoSymbol);
+	fossa64SetKey(0x69, XK_Left, NoSymbol);
+	fossa64SetKey(0x6a, XK_Right, NoSymbol);
+	fossa64SetKey(0x6b, XK_End, NoSymbol);
+	fossa64SetKey(0x6c, XK_Down, NoSymbol);
+	fossa64SetKey(0x6d, XK_Page_Down, NoSymbol);
+	fossa64SetKey(0x6e, XK_Insert, NoSymbol);
+	fossa64SetKey(0x6f, XK_Delete, NoSymbol);
+	fossa64SetKey(0x57, XK_F11, NoSymbol);
+	fossa64SetKey(0x58, XK_F12, NoSymbol);
 	kdMinScanCode = 0;
 	kdMaxScanCode = 0x6f;
 }
 
 static int
-opensilliconKeyboardInit(void)
+fossa64KeyboardInit(void)
 {
 	return 1;
 }
 
 static void
-opensilliconKeyboardNoop(void)
+fossa64KeyboardNoop(void)
 {
 }
 
 static void
-opensilliconKeyboardLeds(int leds)
+fossa64KeyboardLeds(int leds)
 {
 	(void)leds;
 }
 
 static void
-opensilliconKeyboardBell(int volume, int pitch, int duration)
+fossa64KeyboardBell(int volume, int pitch, int duration)
 {
 	(void)volume;
 	(void)pitch;
 	(void)duration;
 }
 
-static const KdKeyboardFuncs opensilliconKeyboardFuncs = {
-	opensilliconKeyboardLoad,
-	opensilliconKeyboardInit,
-	opensilliconKeyboardLeds,
-	opensilliconKeyboardBell,
-	opensilliconKeyboardNoop,
+static const KdKeyboardFuncs fossa64KeyboardFuncs = {
+	fossa64KeyboardLoad,
+	fossa64KeyboardInit,
+	fossa64KeyboardLeds,
+	fossa64KeyboardBell,
+	fossa64KeyboardNoop,
 	0
 };
 
 static int
-opensilliconMouseInit(void)
+fossa64MouseInit(void)
 {
 	return 1;
 }
 
 static void
-opensilliconMouseFini(void)
+fossa64MouseFini(void)
 {
 }
 
-static const KdMouseFuncs opensilliconMouseFuncs = {
-	opensilliconMouseInit,
-	opensilliconMouseFini
+static const KdMouseFuncs fossa64MouseFuncs = {
+	fossa64MouseInit,
+	fossa64MouseFini
 };
 
 static void
-opensilliconPollEvents(void)
+fossa64PollEvents(void)
 {
 	struct os_keyboard_event event;
 	struct os_mouse_event mouse_event;
@@ -232,11 +232,11 @@ opensilliconPollEvents(void)
 	for (unsigned int count = 0; count < 32; count++) {
 		result = os_keyboard_poll(&event);
 		if (result < 0)
-			FatalError("OpenSillicon: keyboard polling failed (errno %d)\n", errno);
+			FatalError("Fossa64: keyboard polling failed (errno %d)\n", errno);
 		if (result != 1)
 			break;
-		scan = opensilliconScanCode(&event);
-		if (scan <= OPENSILLICON_MAX_SCAN_CODE) {
+		scan = fossa64ScanCode(&event);
+		if (scan <= FOSSA64_MAX_SCAN_CODE) {
 			KdEnqueueKeyboardEvent((unsigned char)scan,
 			    event.pressed ? 0 : 0x80);
 			/* Pause has no PS/2 break code; synthesize its X release. */
@@ -249,7 +249,7 @@ opensilliconPollEvents(void)
 	for (unsigned int count = 0; count < 32; count++) {
 		result = os_mouse_poll(&mouse_event);
 		if (result < 0 && errno != ENODEV)
-			FatalError("OpenSillicon: mouse polling failed (errno %d)\n", errno);
+			FatalError("Fossa64: mouse polling failed (errno %d)\n", errno);
 		if (result != 1)
 			break;
 		if (kdMouseInfo != NULL) {
@@ -267,47 +267,47 @@ opensilliconPollEvents(void)
 }
 
 static int
-opensilliconOsInit(void)
+fossa64OsInit(void)
 {
 	int acquire = 1;
 	if (ioctl(STDIN_FILENO, OS_TIOCSINPUT, &acquire) == 0)
-		opensilliconInputClaimed = 1;
+		fossa64InputClaimed = 1;
 	else if (geteuid() != 0)
-		FatalError("OpenSillicon: cannot acquire console input: %s; use startx\n",
+		FatalError("Fossa64: cannot acquire console input: %s; use startx\n",
 		    strerror(errno));
 	return 0;
 }
 
 static void
-opensilliconOsFini(void)
+fossa64OsFini(void)
 {
-	if (opensilliconInputClaimed) {
+	if (fossa64InputClaimed) {
 		int acquire = 0;
 		(void)ioctl(STDIN_FILENO, OS_TIOCSINPUT, &acquire);
-		opensilliconInputClaimed = 0;
+		fossa64InputClaimed = 0;
 	}
 }
 
-static const KdOsFuncs opensilliconOsFuncs = {
-	opensilliconOsInit,
+static const KdOsFuncs fossa64OsFuncs = {
+	fossa64OsInit,
 	0,
 	0,
 	0,
-	opensilliconOsFini,
-	opensilliconPollEvents
+	fossa64OsFini,
+	fossa64PollEvents
 };
 
 void
 OsVendorInit(void)
 {
-	KdOsInit(&opensilliconOsFuncs);
+	KdOsInit(&fossa64OsFuncs);
 }
 
 void
 InitCard(char *name)
 {
 	(void)name;
-	KdCardInfoAdd(&opensilliconFuncs, NULL);
+	KdCardInfoAdd(&fossa64Funcs, NULL);
 }
 
 void
@@ -321,7 +321,7 @@ InitInput(int argc, char **argv)
 {
 	(void)argc;
 	(void)argv;
-	KdInitInput(&opensilliconMouseFuncs, &opensilliconKeyboardFuncs);
+	KdInitInput(&fossa64MouseFuncs, &fossa64KeyboardFuncs);
 }
 
 void

@@ -90,8 +90,8 @@ OR PERFORMANCE OF THIS SOFTWARE.
 
 #include "opaque.h"
 
-#if defined(OPEN_SILLICON) && !defined(MONOTONIC_CLOCK)
-#error "OpenSillicon requires the libc monotonic clock"
+#if defined(FOSSA64) && !defined(MONOTONIC_CLOCK)
+#error "Fossa64 requires the libc monotonic clock"
 #endif
 
 #ifdef SMART_SCHEDULE
@@ -239,7 +239,7 @@ GetTimeInMillis(void)
     struct timespec tp;
     if (clock_gettime(CLOCK_MONOTONIC, &tp) == 0)
         return (tp.tv_sec * 1000) + (tp.tv_nsec / 1000000L);
-    ErrorF("OpenSillicon: CLOCK_MONOTONIC failed\n");
+    ErrorF("Fossa64: CLOCK_MONOTONIC failed\n");
     exit(1);
 #endif
 

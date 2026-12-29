@@ -237,7 +237,7 @@ miScreenInit(pScreen, pbits, xsize, ysize, dpix, dpiy, width,
     pScreen->visuals = visuals;
     if (width)
     {
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 	ShmRegisterFbFuncs(pScreen);
 #endif
 	pScreen->CloseScreen = miCloseScreen;
