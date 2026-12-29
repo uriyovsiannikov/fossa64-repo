@@ -96,6 +96,9 @@ class Stage:
             self.elf('usr/bin/' + name)
         self.elf('usr/libexec/iceauth', root / 'usr/bin/iceauth')
         self.elf('usr/lib/gio/modules/libgiofossa.so', build / 'libgiofossa.so')
+        self.elf('usr/lib/tumbler-1/tumblerd')
+        for plugin in sorted(root.glob('usr/lib/tumbler-1/plugins/**/*.so')):
+            self.elf(str(plugin.relative_to(root)))
         self.elf('usr/lib/xfce4/xfconf/xfconfd')
         self.elf('usr/lib/xfce4/xfwm4/helper-dialog')
         self.elf('usr/lib/xfce4/panel/wrapper-2.0')
@@ -111,6 +114,7 @@ class Stage:
         for entry in sorted(root.glob('usr/share/dbus-1/services/org.xfce.*.service')):
             path = self.copy(entry.relative_to(root))
             path.write_text(path.read_text().replace('/usr/bin/Thunar', '/usr/bin/thunar'))
+        self.copy('usr/etc/xdg/tumbler/tumbler.rc')
         self.data('usr/share/X11/xkb')
         self.copy('usr/etc/fonts/fonts.conf', port / 'fonts.conf')
         self.copy('usr/etc/xdg/xfce4/panel/default.xml', port / 'panel.xml')
@@ -220,7 +224,8 @@ def main():
             (stage.tree / directory).rename(dest)
         # Keep the application-specific binaries with their launchers.
         (stage.tree / 'usr/lib').mkdir()
-        (runtime / 'usr/lib/xfce4').rename(stage.tree / 'usr/lib/xfce4')
+        for directory in ('usr/lib/xfce4', 'usr/lib/tumbler-1'):
+            (runtime / directory).rename(stage.tree / directory)
         target = build / 'stage'
         if target.exists():
             target.rename(tmp / 'old')

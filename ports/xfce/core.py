@@ -17,6 +17,7 @@ components = {
     'libxfce4windowing': f'{x11} --disable-introspection --disable-gtk-doc --disable-tests',
     'exo': '--disable-gtk-doc',
     'garcon': '--disable-introspection --disable-gtk-doc',
+    'tumbler': '--disable-gtk-doc --disable-cover-thumbnailer',
     'thunar': '--disable-introspection --disable-gtk-doc',
     'xfce4-settings': x11,
     'xfce4-appfinder': '',

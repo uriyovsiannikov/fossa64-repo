@@ -117,6 +117,8 @@ def session(number):
         b'X.Org Fossa64 1024x768', b'starting Xfce on :0 as uid 1000',
         b"Successfully activated service 'org.xfce.Xfconf'")), 'X.Org and session D-Bus')
     frame('desktop' + str(number), lambda f: f.desktop() and f.file_icon() == (number == 2))
+    service = b"Successfully activated service 'org.freedesktop.thumbnails.Thumbnailer1'"
+    wait_for(lambda: log.read_bytes().count(service) >= number, 'Tumbler thumbnail service')
 
 
 def prompt(offset):

@@ -7,6 +7,7 @@ ec99f0b8f6d7cd4222c8f8e3bca51d144fb240d719829344b354900eb3a07100 https://archive
 21493f9c9995a282823db93839f6b9f06ae31edb094191ba9acf04d932a2b592 https://archive.xfce.org/src/xfce/libxfce4util/4.20/libxfce4util-4.20.0.tar.bz2
 df2419a6bd960c0bfac3307eff593050857524642597eb35a26fb4f8261a017b https://archive.xfce.org/src/xfce/libxfce4windowing/4.20/libxfce4windowing-4.20.3.tar.bz2
 fe1908b396298e6515a90fa9ddaec0db8b684e4b3d7773118e21561baf8f9639 https://archive.xfce.org/src/xfce/thunar/4.20/thunar-4.20.3.tar.bz2
+74b1647d55926547e98bfac70838ff63c5a84299a5e10c81c38d1fab90e25880 https://archive.xfce.org/src/xfce/tumbler/4.20/tumbler-4.20.0.tar.bz2
 82ca82f77dc83e285db45438c2fe31df445148aa986ffebf2faabee4af9e7304 https://archive.xfce.org/src/xfce/xfce4-appfinder/4.20/xfce4-appfinder-4.20.0.tar.bz2
 695b23af490719e734c8659394821b43cc94d3bee69994bafdc42ef40daa0d2c https://archive.xfce.org/src/xfce/xfce4-panel/4.20/xfce4-panel-4.20.4.tar.bz2
 a0b80b7136515bc3c0c54fa859ad420365e29b715b6da0b58a2d2781bfbe73c3 https://archive.xfce.org/src/xfce/xfce4-session/4.20/xfce4-session-4.20.2.tar.bz2
@@ -85,9 +86,11 @@ ab543ee530f29ec15a61224007e05eda8b6220b792a6d9e85102b425821d6352 https://dl-cdn.
 515cfe061176c7456ea3548651d0014084d77dd3774b78e2c944404ae75a41ff https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libidn2-2.3.7-r0.apk
 1e9900a63a851e790b28d201d5c11872a5ff74322fd998c06ac952c6a2ed1ce4 https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libintl-0.24.1-r0.apk
 3b7230030b8876e966a11238144a9a08e89f72cfec9b99789acdca5d1ee9c78a https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libjpeg-turbo-3.1.0-r0.apk
+9c8de3db3a816f7a71c0ae3b087d7b975e479a8a7cb108f29c64307ccf318675 https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libjpeg-turbo-dev-3.1.0-r0.apk
 47294e0d7bf7763ae4e22f49b1bd6ee8fc3cd0af1b86e1cc8a5a352abd4e8d08 https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libmd-1.1.0-r0.apk
 722dfd3d977054b9b9af218ba89f980630e07d21122299a98dbcf617fdc3d015 https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libmount-2.41.6-r1.apk
 b1edbc6f993b91dce6097dec1aab3b37f081ec70454de69dd573cf53e784f096 https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libpng-1.6.59-r0.apk
+b3d6b0cbf1fb6712ee6de775f1469db6dd5590396780aed543421ca8d1cc8aa8 https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libpng-dev-1.6.59-r0.apk
 1e37cbd7c033c612aaa8130249393ef38085e7c4e03e7e30286cf37b195668c7 https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libsharpyuv-1.5.0-r0.apk
 50da150719c6f641ab47ed2bc0cf907574cd80acd076ca22934a5f66ce8feeb1 https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libsm-1.2.5-r0.apk
 bb2a3a6b6fe8ed454a3fad25e74c3cec05a24f10d3785d699786cfd16a80921f https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/libsm-dev-1.2.5-r0.apk
