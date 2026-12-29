@@ -108,20 +108,31 @@ static char *make_index(size_t *length)
 	DIR *directory = opendir(package_directory);
 	if (!directory)
 		return NULL;
-	struct pkg_index_entry *entries = calloc(PKG_MAX_PACKAGES, sizeof(*entries));
-	if (!entries) {
-		closedir(directory);
-		return NULL;
-	}
-	size_t count = 0;
+	struct pkg_index_entry *entries = NULL;
+	size_t count = 0, capacity = 0;
 	struct dirent *entry;
 	char *index = NULL;
-	while ((entry = readdir(directory)) != NULL) {
+	for (;;) {
+		errno = 0;
+		entry = readdir(directory);
+		if (!entry) {
+			if (errno)
+				goto done;
+			break;
+		}
 		size_t n = strlen(entry->d_name);
 		if (n < 6 || strcmp(entry->d_name + n - 5, ".spkg"))
 			continue;
-		if (count == PKG_MAX_PACKAGES)
-			goto done;
+		if (count == capacity) {
+			if (capacity > SIZE_MAX / 2 / sizeof(*entries))
+				goto done;
+			size_t next = capacity ? capacity * 2 : 16;
+			void *grown = realloc(entries, next * sizeof(*entries));
+			if (!grown)
+				goto done;
+			entries = grown;
+			capacity = next;
+		}
 		struct pkg_archive package;
 		size_t size;
 		uint8_t *bytes = load_package(entry->d_name, &size, &package);
@@ -139,7 +150,8 @@ static char *make_index(size_t *length)
 		pkg_archive_release(&package);
 		free(bytes);
 	}
-	qsort(entries, count, sizeof(*entries), compare_entries);
+	if (count > 1)
+		qsort(entries, count, sizeof(*entries), compare_entries);
 	for (size_t i = 1; i < count; i++)
 		if (!strcmp(entries[i - 1].name, entries[i].name)) {
 			fprintf(
@@ -148,24 +160,19 @@ static char *make_index(size_t *length)
 			    entries[i].name);
 			goto done;
 		}
-	index = malloc(PKG_INDEX_MAX + 1);
-	if (!index)
+	FILE *stream = open_memstream(&index, length);
+	if (!stream)
 		goto done;
-	strcpy(index, "OSPKG-INDEX-1\n");
-	size_t used = strlen(index);
-	for (size_t i = 0; i < count; i++) {
+	int failed = fputs("OSPKG-INDEX-1\n", stream) < 0;
+	for (size_t i = 0; i < count && !failed; i++) {
 		const struct pkg_index_entry *e = &entries[i];
-		int n = snprintf(index + used, PKG_INDEX_MAX + 1 - used,
-				 "%s\t%s\t%u\t%s\t%s\t%s\n", e->name, e->version,
-				 e->size, e->hash, e->filename, e->description);
-		if (n < 0 || (size_t)n > PKG_INDEX_MAX - used) {
-			free(index);
-			index = NULL;
-			goto done;
-		}
-		used += (size_t)n;
+		failed = fprintf(stream, "%s\t%s\t%u\t%s\t%s\t%s\n", e->name,
+		    e->version, e->size, e->hash, e->filename, e->description) < 0;
 	}
-	*length = used;
+	if (fclose(stream) || failed || *length > PKG_INDEX_MAX) {
+		free(index);
+		index = NULL;
+	}
 done:
 	closedir(directory);
 	free(entries);
