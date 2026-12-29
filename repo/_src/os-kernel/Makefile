@@ -3,9 +3,7 @@ NAME := os-kernel
 VERSION ?= $(shell date -u +%Y%m%d%H%M%S)
 DESCRIPTION := Fossa64 signed kernel and initramfs release
 STAGE := $(ROOT)/src/build/pkg/os-kernel-stage
-FOSSA64_SIGNING_KEY := $(HOME)/.config/fossa64/sysupgrade-signing.pem
-LEGACY_SIGNING_KEY := $(HOME)/.config/opensillicon/sysupgrade-signing.pem
-SIGNING_KEY ?= $(or $(wildcard $(FOSSA64_SIGNING_KEY)),$(wildcard $(LEGACY_SIGNING_KEY)),$(FOSSA64_SIGNING_KEY))
+SIGNING_KEY ?= $(HOME)/.config/fossa64/sysupgrade-signing.pem
 
 .DEFAULT_GOAL := all
 .PHONY: all clean
