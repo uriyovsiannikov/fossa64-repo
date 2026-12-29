@@ -31,7 +31,7 @@ static int server_write_all(int fd, const void *buffer, size_t length)
 	if (client_tls == NULL) return pkg_write_all(fd, buffer, length);
 	const unsigned char *p = buffer;
 	while (length) {
-		/* Limit a stalled write, not the total duration of a download. */
+		// limit a stalled write, not the total duration of a download
 		struct timespec now;
 		if (clock_gettime(CLOCK_MONOTONIC, &now) < 0)
 			return -1;
@@ -323,7 +323,7 @@ int main(int argc, char **argv)
 			perror("pkg-server: accept");
 			break;
 		}
-		/* Isolate slow TLS peers, while bounding memory and process usage. */
+		// isolate slow TLS peers, while bounding memory and process usage
 		while (waitpid(-1, NULL, WNOHANG) > 0)
 			if (workers) --workers;
 		if (workers >= 32) {
@@ -338,7 +338,7 @@ int main(int argc, char **argv)
 			continue;
 		}
 		close(listener);
-		alarm(300); /* Bound the lifetime of a connection, including reads. */
+		alarm(300); // bound the lifetime of a connection, including reads
 		if (cert) {
 			struct timespec now;
 			if (clock_gettime(CLOCK_MONOTONIC, &now) < 0) {
