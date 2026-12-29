@@ -1,18 +1,14 @@
 # GNU nano on Fossa64
 
-The `nano` package compiles sources from `src/tools/pkg/repo/_src/nano/upstream/src`
-with the native libc runtime and installs the resulting static ELF as
+The `nano` package compiles sources from `ports/nano/upstream/src`
+with the native libc runtime and installs the resulting program as
 `/usr/bin/nano`. Install it with `pkg add nano`. Run `nano /tmp/example.txt`;
 Ctrl-O writes the file, Enter confirms its name, and Ctrl-X exits.
 
-The port uses ncurses 6.5, bundled as its original source archive under `deps/`.
-The build verifies SHA-256
-`136d91bc269a9a5785e5f9e980bc76ab57428f604ce3e5a5a90cebc767971cc6`.
-Source: https://ftp.gnu.org/gnu/ncurses/ncurses-6.5.tar.gz.
-Its license is included in the archive (`ncurses-6.5/COPYING`). No network access
-is needed to build. Host tools: GCC, binutils, make, tar, gzip, awk, tic and
-infocmp. Generator programs use host libc; the editor and ncurses use libc.
-Generated files remain under `build/nano/`.
+The Fossa64 SDK builds the same ncurses library used by the installer.
+Its pinned archive and source information are in `src/user/thirdparty/ncurses`
+in the OS checkout. The port installs the ncurses license next to nano's.
+Generated editor files stay in `build/nano/` in the package repository.
 
 The fixed port configuration avoids gnulib/autotools bootstrapping of the nano
 Git checkout. Embedded xterm, vt100 and linux terminfo entries avoid requiring
