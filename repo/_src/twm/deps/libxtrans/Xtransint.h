@@ -90,7 +90,7 @@ from The Open Group.
 
 #ifndef WIN32
 #  include <sys/socket.h>
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 # include <netinet/in.h>
 # include <arpa/inet.h>
 #else

@@ -136,7 +136,7 @@ IceAuthFileName (void)
 
 
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 #include <sys/file.h>
 #include <pthread.h>
 
@@ -165,7 +165,7 @@ IceLockAuthFile (
 	long	dead
 )
 {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     unsigned int slot;
     int fd, result = IceAuthLockTimeout;
     char path[1025];
@@ -300,7 +300,7 @@ IceUnlockAuthFile (
 	const char	*file_name
 )
 {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
     if (!file_name)
         return;
     pthread_mutex_lock(&auth_locks_mutex);

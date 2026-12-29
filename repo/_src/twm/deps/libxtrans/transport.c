@@ -49,7 +49,7 @@ from The Open Group.
 
 #include <stdlib.h>
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 #undef TCPCONN
 #undef INET6CONN
 #undef IPv6

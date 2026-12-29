@@ -38,7 +38,7 @@ from The Open Group.
 #include <config.h>
 #endif
 #include "Xlibint.h"
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 #include <sys/ioctl.h>
 #endif
 #include "Xprivate.h"

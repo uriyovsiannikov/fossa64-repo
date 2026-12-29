@@ -34,7 +34,7 @@ int
 XauUnlockAuth (
 _Xconst char *file_name)
 {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 	(void)file_name;
 	return 0;
 #else

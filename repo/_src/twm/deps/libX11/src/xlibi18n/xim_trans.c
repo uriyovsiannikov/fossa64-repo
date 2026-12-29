@@ -27,7 +27,7 @@
 #define XIM_t 1
 #define TRANS_CLIENT 1
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 #include "../../../libxtrans/transport.c"
 #else
 #include <X11/Xtrans/transport.c>

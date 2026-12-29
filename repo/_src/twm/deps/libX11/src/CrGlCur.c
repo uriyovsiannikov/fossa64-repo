@@ -27,7 +27,7 @@ in this Software without prior written authorization from The Open Group.
 #ifdef HAVE_CONFIG_H
 #include <config.h>
 #endif
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 #undef USE_DYNAMIC_XCURSOR
 #endif
 #include "Xlibint.h"
@@ -190,7 +190,7 @@ _XTryShapeBitmapCursor (Display		*dpy,
 }
 #endif
 
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 void _XNoticeCreateBitmap(Display *dpy, Pixmap pid, unsigned int width,
 	unsigned int height) { (void)dpy; (void)pid; (void)width; (void)height; }
 void _XNoticePutBitmap(Display *dpy, Drawable draw, XImage *image)

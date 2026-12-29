@@ -52,7 +52,7 @@ int	retries,
 int	timeout,
 long	dead)
 {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 	/* This OS has no hard-link/unlink support for Xauthority lock files. */
 	(void)file_name;
 	(void)retries;

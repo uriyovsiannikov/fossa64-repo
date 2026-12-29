@@ -78,7 +78,7 @@ from the copyright holders.
 
 #if defined(TCPCONN) || defined(UNIXCONN)
 #include <sys/socket.h>
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #else
@@ -90,7 +90,7 @@ from the copyright holders.
 #if defined(TCPCONN) || defined(UNIXCONN)
 #define X_INCLUDE_NETDB_H
 #define XOS_USE_NO_LOCKING
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
 #include <X11/Xos_r.h>
 #endif
 #endif
@@ -148,7 +148,7 @@ from the copyright holders.
 /* others don't need this */
 #define SocketInitOnce() /**/
 
-#if defined(__linux__) && !defined(OPEN_SILLICON)
+#if defined(__linux__) && !defined(FOSSA64)
 #define HAVE_ABSTRACT_SOCKETS
 #endif
 
@@ -1727,7 +1727,7 @@ static int
 UnixHostReallyLocal (const char *host)
 
 {
-#ifdef OPEN_SILLICON
+#ifdef FOSSA64
 	char hostname[256];
 	/* ICE publishes the actual local hostname in its UNIX network IDs. */
 	if (host == NULL || *host == '\0' || strcmp(host, "unix") == 0 ||
