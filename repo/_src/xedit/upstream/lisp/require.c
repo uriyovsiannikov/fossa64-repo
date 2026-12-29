@@ -30,7 +30,7 @@
 /* $XFree86: xc/programs/xedit/lisp/require.c,v 1.17tsi Exp $ */
 
 #include "lisp/require.h"
-#if defined(OPEN_SILLICON) && !defined(LISPDIR)
+#if defined(FOSSA64) && !defined(LISPDIR)
 #define LISPDIR "/usr/share/xedit/lisp"
 #endif
 

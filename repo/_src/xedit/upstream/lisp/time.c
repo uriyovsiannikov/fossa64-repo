@@ -41,11 +41,11 @@ Lisp_Time(LispBuiltin *builtin)
  time form
  */
 {
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
     struct itimerval real, virt, prof;
 #endif
     unsigned long count;
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
     long sec, usec;
 #endif
     LispObj *result;
@@ -55,7 +55,7 @@ Lisp_Time(LispBuiltin *builtin)
 
     form = ARGUMENT(0);
 
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
     real.it_value.tv_sec =
 	virt.it_value.tv_sec =
 	prof.it_value.tv_sec =
@@ -91,7 +91,7 @@ Lisp_Time(LispBuiltin *builtin)
     result = EVAL(form);
 #endif
 
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
     getitimer(ITIMER_REAL, &real);
     getitimer(ITIMER_VIRTUAL, &virt);
     getitimer(ITIMER_PROF, &prof);
@@ -138,7 +138,7 @@ Lisp_Time(LispBuiltin *builtin)
     setitimer(ITIMER_PROF, &prof, NULL);
 #endif
 
-#ifndef OPEN_SILLICON
+#ifndef FOSSA64
     LispMessage("GC: %ld times, %g sec",
 		lisp__data.gc.count - count, lisp__data.gc.gctime / 1000000.0);
 #endif

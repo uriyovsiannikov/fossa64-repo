@@ -32,7 +32,7 @@
 #ifdef HAVE_CONFIG_H
 # include "config.h"
 #endif
-#if defined(OPEN_SILLICON) && !defined(LISPDIR)
+#if defined(FOSSA64) && !defined(LISPDIR)
 #define LISPDIR "/usr/share/xedit/lisp"
 #endif
 
