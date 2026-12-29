@@ -8,16 +8,17 @@ project(
     version: '1.0.13.1',
 )
 
-os_root = meson.project_source_root() / '../../../../../../..'
-x11_prefix = os_root / 'src/build/x11/prefix'
+os_root = run_command('printenv', 'FOSSA64_SRC', check: true).stdout().strip()
+repo = meson.project_source_root() / '../../..'
+x11_prefix = repo / 'build/x11/prefix'
 gcc_include = run_command('gcc', '-print-file-name=include', check: true).stdout().strip()
 add_project_arguments(
     '-DFOSSA64', '-nostdinc',
     '-isystem', os_root / 'src/build/musl/sysroot/include',
     '-isystem', gcc_include, '-I' + x11_prefix / 'include',
-    '-I' + os_root / 'src/tools/pkg/repo/_src/twm/deps/libX11/include',
-    '-I' + os_root / 'src/build/x11/libX11/include',
-    '-I' + os_root / 'src/tools/pkg/repo/_src/twm/deps/libxtrans',
+    '-I' + repo / 'ports/twm/deps/libX11/include',
+    '-I' + repo / 'build/x11/libX11/include',
+    '-I' + repo / 'ports/twm/deps/libxtrans',
     '-idirafter', '/usr/include',
     language: 'c',
 )
