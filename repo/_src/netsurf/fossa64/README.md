@@ -1,4 +1,4 @@
-# NetSurf XCB for OpenSillicon
+# NetSurf XCB for Fossa64
 
 NetSurf 3.11 uses its framebuffer frontend in an X11 window through the native
 XCB surface in libnsfb. It does not access the console framebuffer directly.
