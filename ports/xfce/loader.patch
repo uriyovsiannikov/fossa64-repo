@@ -1,0 +1,262 @@
+--- a/ldso/dynlink.c
++++ b/ldso/dynlink.c
+@@ -22,6 +22,10 @@
+ #include "pthread_impl.h"
+ #include "fork_impl.h"
+ #include "dynlink.h"
++#include <abi/exec.h>
++#include <abi/syscall.h>
++
++long __os_native_call(long,long,long,long,long,long,long);
+ 
+ static size_t ldso_page_size;
+ #ifndef PAGE_SIZE
+@@ -639,33 +643,19 @@
+ 	return n;
+ }
+ 
+-static void *mmap_fixed(void *p, size_t n, int prot, int flags, int fd, off_t off)
++/* Each library descriptor is private to this loader invocation. */
++static ssize_t read_at(int fd, void *dest, size_t size, off_t off)
+ {
+-	static int no_map_fixed;
+-	char *q;
+-	if (!n) return p;
+-	if (!no_map_fixed) {
+-		q = mmap(p, n, prot, flags|MAP_FIXED, fd, off);
+-		if (!DL_NOMMU_SUPPORT || q != MAP_FAILED || errno != EINVAL)
+-			return q;
+-		no_map_fixed = 1;
+-	}
+-	/* Fallbacks for MAP_FIXED failure on NOMMU kernels. */
+-	if (flags & MAP_ANONYMOUS) {
+-		memset(p, 0, n);
+-		return p;
+-	}
+-	ssize_t r;
+-	if (lseek(fd, off, SEEK_SET) < 0) return MAP_FAILED;
+-	for (q=p; n; q+=r, off+=r, n-=r) {
+-		r = read(fd, q, n);
+-		if (r < 0 && errno != EINTR) return MAP_FAILED;
+-		if (!r) {
+-			memset(q, 0, n);
+-			break;
+-		}
++	if (lseek(fd, off, SEEK_SET) != off) return -1;
++	size_t pos = 0;
++	while (pos < size) {
++		ssize_t n = read(fd, (char *)dest+pos, size-pos);
++		if (n < 0 && errno == EINTR) continue;
++		if (n < 0) return -1;
++		if (!n) break;
++		pos += n;
+ 	}
+-	return p;
++	return pos;
+ }
+ 
+ static void unmap_library(struct dso *dso)
+@@ -689,13 +679,11 @@
+ 	Ehdr buf[(896+sizeof(Ehdr))/sizeof(Ehdr)];
+ 	void *allocated_buf=0;
+ 	size_t phsize;
+-	size_t addr_min=SIZE_MAX, addr_max=0, map_len;
+-	size_t this_min, this_max;
+-	size_t nsegs = 0;
+-	off_t off_start;
++	size_t addr_max=0, map_len;
++	struct os_library_text text[OS_LIBRARY_MAX_TEXT];
++	size_t count = 0;
+ 	Ehdr *eh;
+ 	Phdr *ph, *ph0;
+-	unsigned prot;
+ 	unsigned char *map=MAP_FAILED, *base;
+ 	size_t dyn=0;
+ 	size_t tls_image=0;
+@@ -704,18 +692,20 @@
+ 	ssize_t l = read(fd, buf, sizeof buf);
+ 	eh = buf;
+ 	if (l<0) return 0;
+-	if (l<sizeof *eh || (eh->e_type != ET_DYN && eh->e_type != ET_EXEC))
++	if (l<sizeof *eh || eh->e_type != ET_DYN || eh->e_machine != EM_X86_64 ||
++	    eh->e_phentsize != sizeof(Phdr) || eh->e_phnum > 64 ||
++	    eh->e_phoff > SIZE_MAX-64*sizeof(Phdr))
+ 		goto noexec;
+ 	phsize = eh->e_phentsize * eh->e_phnum;
+ 	if (phsize > sizeof buf - sizeof *eh) {
+ 		allocated_buf = malloc(phsize);
+ 		if (!allocated_buf) return 0;
+-		l = pread(fd, allocated_buf, phsize, eh->e_phoff);
++		l = read_at(fd, allocated_buf, phsize, eh->e_phoff);
+ 		if (l < 0) goto error;
+ 		if (l != phsize) goto noexec;
+ 		ph = ph0 = allocated_buf;
+ 	} else if (eh->e_phoff + phsize > l) {
+-		l = pread(fd, buf+1, phsize, eh->e_phoff);
++		l = read_at(fd, buf+1, phsize, eh->e_phoff);
+ 		if (l < 0) goto error;
+ 		if (l != phsize) goto noexec;
+ 		ph = ph0 = (void *)(buf + 1);
+@@ -741,83 +731,41 @@
+ 			}
+ 		}
+ 		if (ph->p_type != PT_LOAD) continue;
+-		nsegs++;
+-		if (ph->p_vaddr < addr_min) {
+-			addr_min = ph->p_vaddr;
+-			off_start = ph->p_offset;
+-			prot = (((ph->p_flags&PF_R) ? PROT_READ : 0) |
+-				((ph->p_flags&PF_W) ? PROT_WRITE: 0) |
+-				((ph->p_flags&PF_X) ? PROT_EXEC : 0));
++		if (ph->p_filesz > ph->p_memsz || ph->p_vaddr > OS_LIBRARY_MAX_SPAN ||
++		    ph->p_memsz > OS_LIBRARY_MAX_SPAN-ph->p_vaddr ||
++		    ph->p_offset > INT64_MAX-ph->p_filesz ||
++		    (ph->p_vaddr & -PAGE_SIZE) < addr_max ||
++		    ((ph->p_offset ^ ph->p_vaddr) & (PAGE_SIZE-1)) ||
++		    !(ph->p_flags & PF_R)) goto noexec;
++		if (ph->p_flags & PF_X) {
++			if ((ph->p_flags & PF_W) || !ph->p_filesz ||
++			    count == OS_LIBRARY_MAX_TEXT) goto noexec;
++			text[count++] = (struct os_library_text){
++				ph->p_vaddr, ph->p_offset, ph->p_filesz
++			};
+ 		}
+ 		if (ph->p_vaddr+ph->p_memsz > addr_max) {
+ 			addr_max = ph->p_vaddr+ph->p_memsz;
+ 		}
+ 	}
+-	if (!dyn) goto noexec;
+-	if (DL_FDPIC && !(eh->e_flags & FDPIC_CONSTDISP_FLAG)) {
+-		dso->loadmap = calloc(1, sizeof *dso->loadmap
+-			+ nsegs * sizeof *dso->loadmap->segs);
+-		if (!dso->loadmap) goto error;
+-		dso->loadmap->nsegs = nsegs;
+-		for (ph=ph0, i=0; i<nsegs; ph=(void *)((char *)ph+eh->e_phentsize)) {
+-			if (ph->p_type != PT_LOAD) continue;
+-			prot = (((ph->p_flags&PF_R) ? PROT_READ : 0) |
+-				((ph->p_flags&PF_W) ? PROT_WRITE: 0) |
+-				((ph->p_flags&PF_X) ? PROT_EXEC : 0));
+-			map = mmap(0, ph->p_memsz + (ph->p_vaddr & PAGE_SIZE-1),
+-				prot, MAP_PRIVATE,
+-				fd, ph->p_offset & -PAGE_SIZE);
+-			if (map == MAP_FAILED) {
+-				unmap_library(dso);
+-				goto error;
+-			}
+-			dso->loadmap->segs[i].addr = (size_t)map +
+-				(ph->p_vaddr & PAGE_SIZE-1);
+-			dso->loadmap->segs[i].p_vaddr = ph->p_vaddr;
+-			dso->loadmap->segs[i].p_memsz = ph->p_memsz;
+-			i++;
+-			if (prot & PROT_WRITE) {
+-				size_t brk = (ph->p_vaddr & PAGE_SIZE-1)
+-					+ ph->p_filesz;
+-				size_t pgbrk = brk + PAGE_SIZE-1 & -PAGE_SIZE;
+-				size_t pgend = brk + ph->p_memsz - ph->p_filesz
+-					+ PAGE_SIZE-1 & -PAGE_SIZE;
+-				if (pgend > pgbrk && mmap_fixed(map+pgbrk,
+-					pgend-pgbrk, prot,
+-					MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS,
+-					-1, off_start) == MAP_FAILED)
+-					goto error;
+-				memset(map + brk, 0, pgbrk-brk);
+-			}
++	if (!dyn || dyn >= addr_max || !addr_max) goto noexec;
++	map_len = (addr_max + PAGE_SIZE-1) & -PAGE_SIZE;
++	/* The kernel installs shared RX text and zeroed private RW data.
++	 * No fixed-address mmap or writable executable pages are required. */
++	if (count) {
++		long result = __os_native_call(SYSCALL_MAP_LIBRARY, fd, map_len,
++			(long)text, count, 0, 0);
++		if (result < 0) {
++			errno = -result;
++			goto error;
+ 		}
+-		map = (void *)dso->loadmap->segs[0].addr;
+-		map_len = 0;
+-		goto done_mapping;
+-	}
+-	addr_max += PAGE_SIZE-1;
+-	addr_max &= -PAGE_SIZE;
+-	addr_min &= -PAGE_SIZE;
+-	off_start &= -PAGE_SIZE;
+-	map_len = addr_max - addr_min + off_start;
+-	/* The first time, we map too much, possibly even more than
+-	 * the length of the file. This is okay because we will not
+-	 * use the invalid part; we just need to reserve the right
+-	 * amount of virtual address space to map over later. */
+-	map = DL_NOMMU_SUPPORT
+-		? mmap((void *)addr_min, map_len, PROT_READ|PROT_WRITE|PROT_EXEC,
+-			MAP_PRIVATE|MAP_ANONYMOUS, -1, 0)
+-		: mmap((void *)addr_min, map_len, prot,
+-			MAP_PRIVATE, fd, off_start);
+-	if (map==MAP_FAILED) goto error;
+-	dso->map = map;
+-	dso->map_len = map_len;
+-	/* If the loaded file is not relocatable and the requested address is
+-	 * not available, then the load operation must fail. */
+-	if (eh->e_type != ET_DYN && addr_min && map!=(void *)addr_min) {
+-		errno = EBUSY;
+-		goto error;
++		map = (void *)result;
++	} else {
++		map = mmap(0, map_len, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0);
++		if (map == MAP_FAILED) goto error;
+ 	}
+-	base = map - addr_min;
++	dso->map = base = map;
++	dso->map_len = map_len;
+ 	dso->phdr = 0;
+ 	dso->phnum = 0;
+ 	for (ph=ph0, i=eh->e_phnum; i; i--, ph=(void *)((char *)ph+eh->e_phentsize)) {
+@@ -831,32 +779,15 @@
+ 			dso->phnum = eh->e_phnum;
+ 			dso->phentsize = eh->e_phentsize;
+ 		}
+-		this_min = ph->p_vaddr & -PAGE_SIZE;
+-		this_max = ph->p_vaddr+ph->p_memsz+PAGE_SIZE-1 & -PAGE_SIZE;
+-		off_start = ph->p_offset & -PAGE_SIZE;
+-		prot = (((ph->p_flags&PF_R) ? PROT_READ : 0) |
+-			((ph->p_flags&PF_W) ? PROT_WRITE: 0) |
+-			((ph->p_flags&PF_X) ? PROT_EXEC : 0));
+-		/* Reuse the existing mapping for the lowest-address LOAD */
+-		if ((ph->p_vaddr & -PAGE_SIZE) != addr_min || DL_NOMMU_SUPPORT)
+-			if (mmap_fixed(base+this_min, this_max-this_min, prot, MAP_PRIVATE|MAP_FIXED, fd, off_start) == MAP_FAILED)
+-				goto error;
+-		if (ph->p_memsz > ph->p_filesz && (ph->p_flags&PF_W)) {
+-			size_t brk = (size_t)base+ph->p_vaddr+ph->p_filesz;
+-			size_t pgbrk = brk+PAGE_SIZE-1 & -PAGE_SIZE;
+-			memset((void *)brk, 0, pgbrk-brk & PAGE_SIZE-1);
+-			if (pgbrk-(size_t)base < this_max && mmap_fixed((void *)pgbrk, (size_t)base+this_max-pgbrk, prot, MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0) == MAP_FAILED)
+-				goto error;
+-		}
+-	}
+-	for (i=0; ((size_t *)(base+dyn))[i]; i+=2)
+-		if (((size_t *)(base+dyn))[i]==DT_TEXTREL) {
+-			if (mprotect(map, map_len, PROT_READ|PROT_WRITE|PROT_EXEC)
+-			    && errno != ENOSYS)
+-				goto error;
+-			break;
++		if (ph->p_flags & PF_X) continue;
++		if (ph->p_filesz && read_at(fd, base+ph->p_vaddr,
++		    ph->p_filesz, ph->p_offset) != ph->p_filesz) goto noexec;
++		if (!(ph->p_flags & PF_W) && ph->p_memsz) {
++			size_t start = ph->p_vaddr & -PAGE_SIZE;
++			if (mprotect(base+start, ph->p_vaddr+ph->p_memsz-start,
++			    PROT_READ)) goto error;
+ 		}
+-done_mapping:
++	}
+ 	dso->base = base;
+ 	dso->dynv = laddr(dso, dyn);
+ 	if (dso->tls.size) dso->tls.image = laddr(dso, tls_image);
+@@ -1422,7 +1353,8 @@
+ 		if (!DL_FDPIC)
+ 			do_relr_relocs(p, laddr(p, dyn[DT_RELR]), dyn[DT_RELRSZ]);
+ 
+-		if (head != &ldso && p->relro_start != p->relro_end) {
++		/* Only DSO mappings lie in the native mprotect arena. */
++		if (p->map_len && p != head && p != &ldso && p->relro_start != p->relro_end) {
+ 			long ret = __syscall(SYS_mprotect, laddr(p, p->relro_start),
+ 				p->relro_end-p->relro_start, PROT_READ);
+ 			if (ret != 0 && ret != -ENOSYS) {

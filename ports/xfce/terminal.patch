@@ -1,0 +1,89 @@
+--- a/terminal/terminal-screen.c
++++ b/terminal/terminal-screen.c
+@@ -45,6 +45,8 @@
+ #endif
+ 
+ #include <sys/wait.h>
++#include <pty.h>
++#include <errno.h>
+ 
+ #include <libxfce4ui/libxfce4ui.h>
+ #include <xfconf/xfconf.h>
+@@ -2060,7 +2062,9 @@
+   gchar       **env;
+   gchar       **argv2;
+   guint         i, argc;
+-  VtePtyFlags   pty_flags = VTE_PTY_DEFAULT;
++  VtePty       *pty = NULL;
++  GPid          pid = -1;
++  int           master, slave;
+   GSpawnFlags   spawn_flags = G_SPAWN_SEARCH_PATH;
+ 
+   g_return_if_fail (TERMINAL_IS_SCREEN (screen));
+@@ -2088,15 +2092,40 @@
+           spawn_flags |= G_SPAWN_FILE_AND_ARGV_ZERO;
+         }
+ 
+-      vte_terminal_spawn_async (VTE_TERMINAL (screen->terminal),
+-                                pty_flags,
+-                                screen->working_directory, argv2, env,
+-                                spawn_flags,
+-                                NULL, NULL,
+-                                NULL, SPAWN_TIMEOUT,
+-                                NULL,
+-                                terminal_screen_spawn_async_cb,
+-                                screen);
++      /* Fossa64 exposes anonymous PTY pairs, with no /dev/ptmx or
++       * devpts slave pathname. Let VTE own the master and GLib attach
++       * the already open slave to all three standard streams. */
++      VteTerminal *terminal = VTE_TERMINAL (screen->terminal);
++      struct winsize size = {
++        .ws_row = vte_terminal_get_row_count (terminal),
++        .ws_col = vte_terminal_get_column_count (terminal),
++      };
++      if (openpty (&master, &slave, NULL, NULL, &size) < 0)
++        {
++          int saved = errno;
++          g_set_error (&error, G_IO_ERROR, g_io_error_from_errno (saved),
++                       "openpty: %s", g_strerror (saved));
++        }
++      else
++        {
++          pty = vte_pty_new_foreign_sync (master, NULL, &error);
++          if (pty != NULL)
++            {
++              env = g_environ_setenv (env, "TERM", "xterm-256color", TRUE);
++              env = g_environ_setenv (env, "COLORTERM", "truecolor", TRUE);
++              if (g_spawn_async_with_fds (screen->working_directory, argv2, env,
++                                          spawn_flags | G_SPAWN_DO_NOT_REAP_CHILD,
++                                          NULL, NULL, &pid, slave, slave, slave, &error))
++                {
++                  vte_terminal_set_pty (terminal, pty);
++                  vte_terminal_watch_child (terminal, pid);
++                }
++              g_object_unref (pty);
++            }
++          close (slave);
++        }
++      terminal_screen_spawn_async_cb (terminal, pid, error, screen);
++      g_clear_error (&error);
+ 
+       g_free (argv2);
+ 
+--- a/terminal/terminal-widget.c
++++ b/terminal/terminal-widget.c
+@@ -858,12 +858,8 @@
+                                            PCRE2_CASELESS | PCRE2_UTF | PCRE2_NO_UTF_CHECK | PCRE2_MULTILINE,
+                                            &error);
+ 
+-          if (error == NULL && (!vte_regex_jit (regex, PCRE2_JIT_COMPLETE, &error) ||
+-                                !vte_regex_jit (regex, PCRE2_JIT_PARTIAL_SOFT, &error)))
+-            {
+-              g_critical ("Failed to JIT regular expression '%s': %s\n", pattern->pattern, error->message);
+-              g_clear_error (&error);
+-            }
++          /* Fossa64 does not allow executable anonymous mappings.
++           * VTE can match the compiled PCRE2 pattern without JIT. */
+           if (G_UNLIKELY (error != NULL))
+             {
+               g_critical ("Failed to parse regular expression pattern %d: %s", i, error->message);

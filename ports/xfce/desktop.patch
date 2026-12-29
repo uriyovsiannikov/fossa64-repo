@@ -1,0 +1,68 @@
+--- a/src/misc/network.c
++++ b/src/misc/network.c
+@@ -5,6 +5,7 @@
+ #include <netinet/tcp.h>
+ #include <sys/syscall.h>
+ #include <errno.h>
++#include <unistd.h>
+ #include <stdint.h>
+ #include <string.h>
+ #include "abi/syscall.h"
+@@ -84,6 +85,19 @@
+    struct cmsghdr header;
+    memcpy(&header, (unsigned char *)msg->msg_control + offset, sizeof header);
+    if (header.cmsg_len < sizeof header || header.cmsg_len > remaining) return -EINVAL;
++   // GDBus sends a credentials marker with its initial NUL. The bus
++   // authenticates using kernel SO_PEERCRED on the connected stream.
++   if (header.cmsg_level == SOL_SOCKET && header.cmsg_type == SCM_CREDENTIALS) {
++    struct ucred ids;
++    if (msg->msg_iovlen != 1 || msg->msg_iov[0].iov_len != 1 ||
++        *(unsigned char *)msg->msg_iov[0].iov_base != 0)
++     return -EOPNOTSUPP;
++    if (header.cmsg_len != CMSG_LEN(sizeof ids)) return -EINVAL;
++    memcpy(&ids, (char *)msg->msg_control + offset + CMSG_LEN(0), sizeof ids);
++    if (ids.pid != getpid() || ids.uid != getuid() || ids.gid != getgid()) return -EPERM;
++    offset += CMSG_ALIGN(header.cmsg_len);
++    continue;
++   }
+    if (header.cmsg_level != SOL_SOCKET || header.cmsg_type != SCM_RIGHTS) return -EOPNOTSUPP;
+    size_t bytes = header.cmsg_len - sizeof header;
+    if (bytes % sizeof(int32_t)) return -EINVAL;
+@@ -227,7 +241,15 @@
+  long op, r;
+  switch(n) {
+  case SYS_bind: case SYS_connect:
+-  if(unix_socket) return call(n==SYS_bind ? SYSCALL_BIND : SYSCALL_CONNECT,a,b,c,0,0,0);
++  if(unix_socket) {
++   long result=call(n==SYS_bind ? SYSCALL_BIND : SYSCALL_CONNECT,a,b,c,0,0,0);
++   // Clients probe an abstract name first. No such listener exists here.
++   if(n==SYS_connect && result==-EINVAL && c>2 && c<=sizeof(struct sockaddr_un)) {
++    const struct sockaddr_un *un=(const void *)b;
++    if(un->sun_family==AF_UNIX && !un->sun_path[0]) return -ECONNREFUSED;
++   }
++   return result;
++  }
+   r=from_address(b,c,&ep); if(r<0)return r;
+   op=n==SYS_bind ? SYSCALL_BIND : SYSCALL_CONNECT;
+   return call(op,a,(long)&ep,sizeof ep,0,0,0);
+--- a/src/misc/fossa64.c
++++ b/src/misc/fossa64.c
+@@ -254,6 +254,18 @@
+   // nonblocking mode and Fossa64 disk/audio/framebuffer extensions
+   return call(SYSCALL_IOCTL,a,(unsigned int)b,c,0,0,0);
+  }
++ case SYS_ppoll: {
++  const struct timespec *timeout=(const void *)c;
++  if (d) return -ENOTSUP; // no atomic signal-mask replacement
++  long ms=-1;
++  if (timeout) {
++   if (timeout->tv_sec<0 || (unsigned long)timeout->tv_nsec>=1000000000) return -EINVAL;
++   if (timeout->tv_sec>INT32_MAX/1000) return -EOVERFLOW;
++   ms=timeout->tv_sec*1000+(timeout->tv_nsec+999999)/1000000;
++   if (ms>INT32_MAX) return -EOVERFLOW;
++  }
++  return call(SYSCALL_POLL,a,b,ms,0,0,0);
++ }
+  case SYS_poll: s=SYSCALL_POLL; break;
+  case SYS_select: s=SYSCALL_SELECT; break;
+  case SYS_pipe2: s=SYSCALL_PIPE2; break;
