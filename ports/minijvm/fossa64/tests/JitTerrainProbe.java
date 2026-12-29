@@ -1,5 +1,5 @@
 import java.util.Random;
-/** Exercise Minecraft 1.0.0's actual octave and Perlin noise implementations. */
+// exercise Minecraft 1.0.0's actual octave and Perlin noise implementations
 public class JitTerrainProbe {
     public static void main(String[] args) throws Exception {
         JitProbe.main(args);

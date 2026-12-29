@@ -2,8 +2,8 @@ import java.io.*;
 import java.util.Arrays;
 import java.util.Random;
 
-/* Uses the original Minecraft 1.0.0 RegionFile (obfuscated name: as).
- * Supply a locally owned client.jar as build.sh's second argument. */
+// uses the original Minecraft 1.0.0 RegionFile (obfuscated name: as).
+// supply a locally owned client.jar as build.sh's second argument
 public class MinecraftRegionProbe {
     public static void main(String[] args) throws Exception {
         File path = new File("/tmp/minijvm-region-check.mcr");

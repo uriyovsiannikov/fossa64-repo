@@ -1,4 +1,4 @@
-/* Insecure, isolated QEMU fixture: run sshd as an unprivileged test user. */
+// insecure, isolated QEMU fixture: run sshd as an unprivileged test user
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>

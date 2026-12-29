@@ -12,7 +12,7 @@ public class JitProbe {
     static double floating(double x) { return x * 1.25 + x / 8.0 - 0.5; }
     static int array(int[] a, int i) { try { return a[i]; } catch (ArrayIndexOutOfBoundsException e) { return -9; } }
     static int choose(int x) { switch(x) { case 0:return 7; case 3:return 11; case 9:return 13; default:return -1; } }
-    // Minecraft's large-tree generator (yd.a) allocates int[rows][4].
+    // minecraft's large tree generator (yd.a) allocates int[rows][4]
     static int multiArray(int rows) {
         int[][] tree = new int[rows][4];
         int[][][] volume = new int[2][3][4];
