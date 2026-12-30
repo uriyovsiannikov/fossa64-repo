@@ -107,6 +107,18 @@ def configure(pkg):
         cxx.libunwind(pkg)
     elif name == 'gcc':
         cxx.libstdcxx(pkg)
+    elif name == 'hicolor-icon-theme':
+        directory = pkg.sdk.usr / 'share/icons/hicolor'
+        directory.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(pkg.src / 'index.theme', directory / 'index.theme')
+    elif name == 'adwaita-icon-theme':
+        directory = pkg.sdk.usr / 'share/icons/Adwaita'
+        shutil.copytree(pkg.src / 'Adwaita', directory, symlinks=True)
+        shutil.copyfile(pkg.src / 'index.theme', directory / 'index.theme')
+    elif name == 'adwaita-xfce':
+        shutil.copytree(pkg.src / name, pkg.sdk.usr / 'share/icons' / name, symlinks=True)
+    elif name == 'dejavu-fonts-ttf':
+        shutil.copytree(pkg.src / 'ttf', pkg.sdk.usr / 'share/fonts/dejavu')
     elif name == 'fast_float':
         shutil.copytree(pkg.src / 'include/fast_float', pkg.sdk.usr / 'include/fast_float')
     elif name == 'hwdata':

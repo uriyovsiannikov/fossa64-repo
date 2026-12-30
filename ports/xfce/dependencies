@@ -75,3 +75,7 @@ libwnck 55a7444ec1fbb95c086d40967388f231b5c0bbc8cffaa086bf9290ae449e51d5 https:/
 gsettings-desktop-schemas e68f155813bf18f865a8b2c8e9d473588b6ccadcafbb666ab788857c6c2d1bd3 https://download.gnome.org/sources/gsettings-desktop-schemas/48/gsettings-desktop-schemas-48.0.tar.xz
 fast_float 4458aae4b0eb55717968edda42987cabf5f7fc737aee8fede87a70035dba9ab0 https://github.com/fastfloat/fast_float/archive/refs/tags/v6.1.6.tar.gz
 vte 0fb445d9a4baa30d75d8640cc7224c11e015226fb472c4a9aff4e2250a2b9b0e https://download.gnome.org/sources/vte/0.80/vte-0.80.4.tar.xz
+hicolor-icon-theme db0e50a80aa3bf64bb45cbca5cf9f75efd9348cf2ac690b907435238c3cf81d7 https://icon-theme.freedesktop.org/releases/hicolor-icon-theme-0.18.tar.xz
+adwaita-icon-theme cbfe9b86ebcd14b03ba838c49829f7e86a7b132873803b90ac10be7d318a6e12 https://download.gnome.org/sources/adwaita-icon-theme/48/adwaita-icon-theme-48.1.tar.xz
+adwaita-xfce ded859d3c3f7ed91283c4fccc78a7446832852a47f385905d1879ab164cc5b30 https://github.com/shimmerproject/adwaita-xfce-icon-theme/archive/refs/tags/0.0.4.tar.gz
+dejavu-fonts-ttf fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7 https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2
