@@ -1,5 +1,5 @@
 # Loaded alongside the OS Makefile to reuse its boot payload and firmware rules.
-XFCE_PORT := $(FOSSA64_REPO)/ports/xfce
+XFCE_PORT := $(FOSSA64_REPO)/ports/xfce/fossa64
 XFCE_ISO := $(FOSSA64_REPO)/build/xfce/fossa64-xfce.iso
 XFCE_INSTALL_ISO := $(FOSSA64_REPO)/build/xfce/fossa64-install-test.iso
 XFCE_ACCEL ?= $(if $(shell test -r /dev/kvm && test -w /dev/kvm && echo yes),kvm,tcg)

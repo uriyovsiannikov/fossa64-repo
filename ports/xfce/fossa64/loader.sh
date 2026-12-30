@@ -3,7 +3,7 @@
 # include musl's dlopen and DSO TLS support in the packaged interpreter.
 set -eu
 root=$FOSSA64_SRC
-port=$PWD/ports/xfce
+port=$PWD/ports/xfce/fossa64
 cd build/xfce
 mkdir -p runtime/source runtime/obj
 cp -a "$root/src/build/musl/source/." runtime/source/

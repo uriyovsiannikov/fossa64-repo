@@ -5,8 +5,10 @@ import shutil
 import subprocess
 import tempfile
 
+from sdk import copy_source
+
 port = Path(__file__).resolve().parent
-build = port.parents[1] / 'build/xfce'
+build = port.parents[2] / 'build/xfce'
 musl = Path(os.environ['FOSSA64_SRC']) / 'src/build/musl/sysroot'
 x11 = '--enable-x11 --disable-wayland'
 libraries = '--disable-introspection --disable-vala --disable-gtk-doc'
@@ -54,21 +56,16 @@ def compile_core(tmp):
     root = tmp / 'root'
     shutil.copytree(build / 'sysroot', root, symlinks=True)
     env = environment(root)
-    archives = {}
-    for line in (port / 'sources').read_text().splitlines():
-        if '/src/xfce/' in line:
-            filename = line.rsplit('/', 1)[1]
-            archives[filename.rsplit('-', 1)[0]] = filename
-    for archive in archives.values():
-        subprocess.run(['tar', 'xf', build / archive], cwd=tmp, check=True)
-    visibility = tmp / archives['libxfce4windowing'].removesuffix('.tar.bz2') / 'xdt-gen-visibility'
+    for name in components:
+        copy_source(port.parent / 'upstream' / name, tmp / 'src' / name)
+    visibility = tmp / 'src/libxfce4windowing/xdt-gen-visibility'
     env['XDT_GEN_VISIBILITY'] = str(visibility)
     jobs = os.environ.get('JOBS', '8')
     host = subprocess.check_output(['gcc', '-dumpmachine'], text=True).strip()
     logs = build / 'logs'
     logs.mkdir(exist_ok=True)
     for name, options in components.items():
-        src = tmp / archives[name].removesuffix('.tar.bz2')
+        src = tmp / 'src' / name
         if name in ('tumbler', 'xfdesktop'):
             subprocess.run(['patch', '--batch', '-p1', '-i', port / f'{name}.patch'],
                            cwd=src, check=True)

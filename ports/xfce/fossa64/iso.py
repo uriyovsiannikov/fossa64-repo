@@ -9,7 +9,7 @@ import tempfile
 
 build = Path('src/build')
 port = Path(__file__).resolve().parent
-repo = port.parents[1]
+repo = port.parents[2]
 desktop = repo / 'build/xfce'
 
 

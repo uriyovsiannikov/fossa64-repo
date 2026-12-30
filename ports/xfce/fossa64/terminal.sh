@@ -2,10 +2,11 @@
 # Keep VTE's emulator, input handling and child watch. Only the native
 # PTY allocation and GLib child launch differ from the upstream build.
 set -euo pipefail
-port=$PWD/ports/xfce
+port=$PWD/ports/xfce/fossa64
 cd build/xfce
 term=xfce4-terminal-1.1.3
-tar xf "$term.tar.bz2"
+rm -rf -- "$term"
+cp -a "$port/../upstream/xfce4-terminal" "$term"
 patch --batch -d "$term" -p1 < "$port/terminal.patch"
 
 # The release tarball includes generated marshals and enum types.

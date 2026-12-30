@@ -9,7 +9,7 @@ import tempfile
 from xml.etree import ElementTree as ET
 
 port = Path(__file__).resolve().parent
-build = port.parents[1] / 'build/xfce'
+build = port.parents[2] / 'build/xfce'
 root = build / 'core'
 base = '/libexec/ld-fossa64.so.1'
 native = '/usr/lib/ld-fossa64.so.1'

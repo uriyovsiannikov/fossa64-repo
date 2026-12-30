@@ -1,11 +1,12 @@
 #!/bin/bash
 # Cross-build the upstream X.Org DIX, extensions and software framebuffer DDX.
 set -euo pipefail
-port=$PWD/ports/xfce
+port=$PWD/ports/xfce/fossa64
 cd build/xfce
 d=$PWD
 x=xorg-server-21.1.19
-tar xf "$x.tar.xz"
+rm -rf -- "$x"
+cp -a "$port/../upstream/xorg-server" "$x"
 patch --batch -d "$x" -p1 < "$port/xserver.patch"
 cp "$port/fossa.c" "$x/hw/vfb/"
 # Match the XKB table installed with this desktop.

@@ -6,13 +6,22 @@ import shutil
 import subprocess
 
 port = Path(__file__).resolve().parent
-build = port.parents[1] / 'build/xfce'
+build = port.parents[2] / 'build/xfce'
 musl = Path(os.environ['FOSSA64_SRC']) / 'src/build/musl/sysroot'
 cc = str(musl / 'bin/musl-gcc')
 jobs = os.environ.get('JOBS', '8')
 machine = subprocess.check_output(['gcc', '-dumpmachine'], text=True).strip()
 # Use libtool's ELF/musl conventions, with Fossa64 startup objects and headers.
 host = 'x86_64-unknown-linux-musl'
+
+
+def copy_source(source, dest):
+    # A Git checkout loses release timestamps. Keep generated Autotools
+    # files and their inputs the same age to avoid regenerating them.
+    shutil.copytree(source, dest, symlinks=True)
+    for path in dest.rglob('*'):
+        if path.is_file() and not path.is_symlink():
+            os.utime(path, (1609459200, 1609459200))
 
 
 class SDK:
@@ -66,14 +75,13 @@ c_link_args = {self.link}
 cpp_link_args = {self.link}
 """)
 
-    def build(self, name, archive, recipe):
-        print(f'XFCE: building {archive.name}', flush=True)
+    def build(self, name, recipe):
+        print(f'XFCE: building {name}', flush=True)
         log = build / 'logs' / f'{name}.log'
         log.parent.mkdir(exist_ok=True)
         with log.open('w') as stream:
             package = Package(self, stream, name)
             try:
-                package.unpack(archive)
                 recipe(package)
             except subprocess.CalledProcessError:
                 print(log.read_text(errors='replace')[-2400:], flush=True)
@@ -95,7 +103,7 @@ class Package:
         self.sdk = sdk
         self.log = stream
         self.src = sdk.tmp / name
-        self.src.mkdir()
+        copy_source(port.parent / 'deps' / name, self.src)
         self.env = sdk.cross.copy()
 
     def run(self, args, cwd=None, env=None):
@@ -103,14 +111,6 @@ class Package:
         print('+', shlex.join(args), file=self.log, flush=True)
         subprocess.run(args, cwd=cwd or self.src, env=self.env if env is None else env,
                        stdout=self.log, stderr=subprocess.STDOUT, check=True)
-
-    def unpack(self, archive):
-        args = ['tar', 'xf', archive, '--strip-components=1']
-        if self.src.name == 'gcc':
-            # Standalone libstdc++ uses the thread headers and version files.
-            # Keep its own testsuite/Makefile.in for config.status.
-            args.extend(['--exclude=*/gcc/testsuite', '--exclude=*/libgo', '--exclude=*/libjava'])
-        self.run(args)
 
     def replace(self, name, old, new):
         path = self.src / name

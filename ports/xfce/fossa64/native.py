@@ -176,8 +176,8 @@ def main():
     with tempfile.TemporaryDirectory(dir=build) as temp:
         sdk = SDK(Path(temp))
         for line in (port / 'dependencies').read_text().splitlines():
-            name, _, url = line.split()
-            sdk.build(name, build / url.rsplit('/', 1)[1], configure)
+            name = line.split()[0]
+            sdk.build(name, configure)
         target = build / 'sysroot'
         if target.exists():
             target.rename(sdk.tmp / 'old')
