@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   height="16"
+   width="16"
+   id="svg2"
+   version="1.1"
+   sodipodi:docname="modem-symbolic.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" />
+  <metadata
+     id="metadata14">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <defs
+     id="defs12" />
+  <path
+     d="M 10.821,2.923 C 10.304,2.952 9.927,3.382 9.604,3.743 9.291,4.146 8.972,4.587 8.884,5.101 8.883,5.254 9.074,5.329 9.157,5.448 9.473,5.732 9.798,6.164 9.597,6.606 9.315,7.167 8.781,7.54 8.369,8 8.035,8.335 7.608,8.79 7.087,8.597 6.7,8.451 6.473,8.094 6.171,7.851 5.754,7.883 5.387,8.142 5.038,8.356 4.591,8.68 4.128,9.078 3.966,9.626 c -0.095,0.435 0.362,0.669 0.645,0.898 0.707,0.512 1.657,0.58 2.465,0.287 1.301,-0.462 2.35,-1.424 3.273,-2.42 0.79,-0.898 1.543,-1.95 1.644,-3.179 0.07,-0.864 -0.37,-1.72 -1.036,-2.25 L 10.89,2.935 10.822,2.923 Z"
+     fill="#666666"
+     id="path6" />
+  <path
+     color="#000000"
+     d="M 10.907,10 C 10.125,10.648 9.204,11.251 8.063,11.656 6.449,12.242 4.481,12.163 2.875,11 A 3.447,3.447 0 0 1 2.75,10.906 C 2.808,10.954 2.62,10.839 2.375,10.626 L 1,12 v 3 H 15 V 12 L 13,10 Z M 10.5,11.797 c 0.39,0 0.703,0.313 0.703,0.703 0,0.39 -0.313,0.703 -0.703,0.703 A 0.702,0.702 0 0 1 9.797,12.5 c 0,-0.39 0.314,-0.703 0.703,-0.703 z m 2,0.023 c 0.377,0 0.68,0.303 0.68,0.68 0,0.377 -0.303,0.68 -0.68,0.68 A 0.678,0.678 0 0 1 11.82,12.5 c 0,-0.377 0.304,-0.68 0.68,-0.68 z"
+     fill="#666666"
+     overflow="visible"
+     style="marker:none"
+     id="path8" />
+</svg>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   height="16"
+   width="16"
+   id="svg2"
+   version="1.1"
+   sodipodi:docname="network-cellular-4g-symbolic.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" />
+  <metadata
+     id="metadata12">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <defs
+     id="defs10" />
+  <path
+     d="M 2.063,0 C 0.913,0 0,0.912 0,2.063 V 13.938 C 0,15.088 0.912,16 2.063,16 H 13.938 C 15.088,16 16,15.088 16,13.937 V 2.062 C 16,0.912 15.089,0 13.938,0 Z M 2,3 H 4 V 7 H 5 V 6 h 2 v 7 H 5 V 9 H 4 C 3,9 2,8.158 2,7 Z m 8.063,0.031 h 1.906 c 0.003,0 -0.003,0.032 0,0.031 0.527,-0.02 1.073,0.076 1.5,0.47 0.415,0.38 0.594,1.007 0.563,1.593 h 0.03 V 6 h -2 V 5.032 c -0.017,-0.003 0.004,-0.003 -0.03,0 h -2 c -0.006,0.003 -0.03,-0.004 -0.031,0 -0.007,0.022 0.007,0.046 0,0.062 v 5.843 c -0.024,-0.021 0,0.063 0,0.063 h 1.968 c 0.007,-0.02 0.03,-0.016 0.032,0 V 9.03 h -1 v -2 h 3 v 3.938 c 0,0.562 -0.228,1 -0.563,1.375 a 1.966,1.966 0 0 1 -1.469,0.625 v 0.031 h -1.968 c -0.625,0 -0.995,-0.241 -1.344,-0.563 A 1.863,1.863 0 0 1 8.032,10.999 c 0,-0.002 -0.032,0.002 -0.031,0 V 4.938 C 8.063,4.5 8.206,4.048 8.563,3.656 8.92,3.264 9.509,3.031 10.063,3.031 Z"
+     fill="#666666"
+     overflow="visible"
+     style="color:#bebebe;marker:none"
+     id="path6" />
+</svg>
