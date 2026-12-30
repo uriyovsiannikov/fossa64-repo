@@ -22,7 +22,7 @@ autotools = {
     'xtrans': '',
     'libXau': '',
     'libXdmcp': '',
-    'libX11': '--disable-specs --disable-malloc0returnsnull --disable-composecache',
+    'libX11': '--disable-specs --disable-malloc0returnsnull --disable-composecache ac_cv_lib_c_getpwuid_r=yes ac_cv_func_poll=yes',
     'libXext': '--disable-specs',
     'libICE': '--disable-docs',
     'libSM': '--without-libuuid --disable-docs',
