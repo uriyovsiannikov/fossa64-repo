@@ -114,12 +114,18 @@ class Frame:
                     count += 1
         return count
 
+    def textured(self, y):
+        # A letterbox band is flat even when it matches the sky color.
+        start = 3 * (1024 * y + 370)
+        return len(set(self.pixels[start:start + 768:3])) >= 8
+
     def desktop(self):
         # Panel, Home folder, pink moon and the Fossa64 mascot at bottom right.
         return (self.count(0, 0, 900, 32, '353535') > 11000 and
                 self.count(25, 50, 80, 65, 'a4caee') > 500 and
-                self.patch_count(850, 240, (243, 144, 167)) > 340 and
-                self.patch_count(920, 568, (202, 111, 65)) > 190)
+                self.textured(48) and self.textured(754) and
+                self.patch_count(800, 198, (243, 144, 167)) > 340 and
+                self.patch_count(886, 620, (202, 111, 65)) > 165)
 
     def file_icon(self):
         return self.count(44, 295, 35, 45, 'f6f5f4') > 800

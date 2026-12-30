@@ -1,20 +1,5 @@
 --- a/src/xfdesktop-backdrop-manager.c
 +++ b/src/xfdesktop-backdrop-manager.c
-@@ -486,3 +486,3 @@
-     {
--        color.red = color.green = color.blue = color.alpha = 1.0;
-+        gdk_rgba_parse(&color, "#111c30");
-     }
-@@ -884,3 +884,3 @@
-     prop_name = g_strconcat(property_prefix, "/color-style", NULL);
--    XfceBackdropColorStyle color_style = xfconf_channel_get_int(channel, prop_name, XFCE_BACKDROP_COLOR_TRANSPARENT);
-+    XfceBackdropColorStyle color_style = xfconf_channel_get_int(channel, prop_name, XFCE_BACKDROP_COLOR_SOLID);
-     g_free(prop_name);
-@@ -896,3 +896,3 @@
-     prop_name = g_strconcat(property_prefix, "/image-style", NULL);
--    XfceBackdropImageStyle image_style = xfconf_channel_get_int(channel, prop_name, XFCE_BACKDROP_IMAGE_ZOOMED);
-+    XfceBackdropImageStyle image_style = xfconf_channel_get_int(channel, prop_name, XFCE_BACKDROP_IMAGE_SCALED);
-     g_free(prop_name);
 @@ -902,2 +902,7 @@
      g_free(prop_name);
 +    /* A saved choice from the previous package may name a retired stock file. */
@@ -23,25 +8,27 @@
 +        g_clear_pointer(&image_filename, g_free);
 +    }
      GFile *image_file = image_filename != NULL ? g_file_new_for_path(image_filename) : NULL;
---- a/src/xfdesktop-backdrop-cycler.c
-+++ b/src/xfdesktop-backdrop-cycler.c
-@@ -153,3 +153,3 @@
-                                                       XFCE_TYPE_BACKDROP_IMAGE_STYLE,
--                                                      XFCE_BACKDROP_IMAGE_ZOOMED,
-+                                                      XFCE_BACKDROP_IMAGE_SCALED,
-                                                       G_PARAM_READWRITE | G_PARAM_CONSTRUCT | G_PARAM_STATIC_STRINGS));
---- a/settings/xfdesktop-background-settings.c
-+++ b/settings/xfdesktop-background-settings.c
-@@ -1208,5 +1208,4 @@
+--- a/src/xfdesktop-backdrop-renderer.c
++++ b/src/xfdesktop-backdrop-renderer.c
+@@ -452,14 +452,11 @@
+                 case XFCE_BACKDROP_IMAGE_ZOOMED:
+                 case XFCE_BACKDROP_IMAGE_SPANNING_SCREENS: {
+-                    gint xo, yo;
+-                    if (xscale < yscale) {
+-                        xscale = yscale;
+-                        xo = (w - (iw * xscale)) * 0.5;
+-                        yo = 0;
+-                    } else {
+-                        yscale = xscale;
+-                        xo = 0;
+-                        yo = (h - (ih * yscale)) * 0.5;
+-                    }
++                    /* Keep the Fossa64 emblem visible when the screen is narrower
++                     * or wider than the default image. Center user-selected photos. */
++                    const gchar *path = g_file_peek_path(image_data->image_file);
++                    gdouble anchor = g_strcmp0(path, DEFAULT_BACKDROP) == 0 ? 1.0 : 0.5;
++                    xscale = yscale = MAX(xscale, yscale);
++                    gint xo = (w - iw * xscale) * anchor;
++                    gint yo = (h - ih * yscale) * anchor;
  
--            /* default to zoomed when trying to migrate (zoomed was part of how
--             * auto worked in 4.10)*/
--            image_style = xfconf_channel_get_int(channel, old_property, XFCE_BACKDROP_IMAGE_ZOOMED);
-+            /* Match the default on every workspace and monitor. */
-+            image_style = xfconf_channel_get_int(channel, old_property, XFCE_BACKDROP_IMAGE_SCALED);
- 
-@@ -1925,3 +1924,3 @@
-     background_settings->image_style_combo = GTK_WIDGET(gtk_builder_get_object(appearance_gxml, "combo_style"));
--    gtk_combo_box_set_active(GTK_COMBO_BOX(background_settings->image_style_combo), XFCE_BACKDROP_IMAGE_ZOOMED);
-+    gtk_combo_box_set_active(GTK_COMBO_BOX(background_settings->image_style_combo), XFCE_BACKDROP_IMAGE_SCALED);
-     g_signal_connect(G_OBJECT(background_settings->image_style_combo), "changed",
+                     gdk_pixbuf_composite(image,
