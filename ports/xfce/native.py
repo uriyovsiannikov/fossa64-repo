@@ -61,6 +61,8 @@ meson = {
             '-Dprint_backends=file -Dcolord=no -Dintrospection=false -Ddemos=false '
             '-Dexamples=false -Dtests=false'),
     'libnotify': '-Dtests=false -Dintrospection=disabled -Dman=false -Dgtk_doc=false -Ddocbook_docs=disabled',
+    'vte': ('-Dgtk4=false -Dgnutls=false -Dicu=false -Dglade=false '
+            '-Dgir=false -Dvapi=false -D_systemd=false'),
     'libwnck': '-Dinstall_tools=false -Dintrospection=disabled -Dstartup_notification=enabled',
     'gsettings-desktop-schemas': '-Dintrospection=false',
     'fribidi': '-Ddocs=false -Dtests=false',
@@ -80,6 +82,10 @@ def configure(pkg):
         # pkgconf prefixes --variable=prefix with the build sysroot.
         pkg.replace('gtk/meson.build', "dependency('x11').get_variable(pkgconfig: 'prefix')",
                     "get_option('prefix')")
+    elif name == 'vte':
+        # The wait ABI encodes a fatal signal in the low bits. musl has
+        # WTERMSIG but does not define the nonstandard W_EXITCODE macro.
+        pkg.replace('src/widget.cc', 'W_EXITCODE(0, SIGKILL)', 'SIGKILL')
     if name in autotools:
         pkg.autotools(autotools[name])
     elif name in meson:
@@ -101,6 +107,8 @@ def configure(pkg):
         cxx.libunwind(pkg)
     elif name == 'gcc':
         cxx.libstdcxx(pkg)
+    elif name == 'fast_float':
+        shutil.copytree(pkg.src / 'include/fast_float', pkg.sdk.usr / 'include/fast_float')
     elif name == 'hwdata':
         shutil.copyfile(pkg.src / 'pnp.ids', pkg.sdk.tmp / 'pnp.ids')
     elif name == 'librsvg':

@@ -73,3 +73,5 @@ gtk 80931fa472a77b9a164f6740e3c0b444fac6770054632d35a7ff9d679e5e7b9f https://dow
 libnotify c5540aaefb60e1d63b1c587c05f2284ebe72ece7d0c0e5e4a778cfd5844b6b58 https://download.gnome.org/sources/libnotify/0.8/libnotify-0.8.6.tar.xz
 libwnck 55a7444ec1fbb95c086d40967388f231b5c0bbc8cffaa086bf9290ae449e51d5 https://download.gnome.org/sources/libwnck/43/libwnck-43.2.tar.xz
 gsettings-desktop-schemas e68f155813bf18f865a8b2c8e9d473588b6ccadcafbb666ab788857c6c2d1bd3 https://download.gnome.org/sources/gsettings-desktop-schemas/48/gsettings-desktop-schemas-48.0.tar.xz
+fast_float 4458aae4b0eb55717968edda42987cabf5f7fc737aee8fede87a70035dba9ab0 https://github.com/fastfloat/fast_float/archive/refs/tags/v6.1.6.tar.gz
+vte 0fb445d9a4baa30d75d8640cc7224c11e015226fb472c4a9aff4e2250a2b9b0e https://download.gnome.org/sources/vte/0.80/vte-0.80.4.tar.xz
