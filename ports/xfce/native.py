@@ -107,16 +107,18 @@ def configure(pkg):
         cxx.libunwind(pkg)
     elif name == 'gcc':
         cxx.libstdcxx(pkg)
-    elif name == 'hicolor-icon-theme':
-        directory = pkg.sdk.usr / 'share/icons/hicolor'
-        directory.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(pkg.src / 'index.theme', directory / 'index.theme')
-    elif name == 'adwaita-icon-theme':
-        directory = pkg.sdk.usr / 'share/icons/Adwaita'
-        shutil.copytree(pkg.src / 'Adwaita', directory, symlinks=True)
-        shutil.copyfile(pkg.src / 'index.theme', directory / 'index.theme')
-    elif name == 'adwaita-xfce':
-        shutil.copytree(pkg.src / name, pkg.sdk.usr / 'share/icons' / name, symlinks=True)
+    elif name == 'elementary-xfce':
+        # Use the upstream rasterizer for fixed sizes and keep symbolic SVGs.
+        pkg.run(['make', '-C', 'svgtopng'], env=pkg.sdk.native)
+        pkg.run(['sh', 'svgtopng/pngtheme.sh', name], env=pkg.sdk.native)
+        theme = pkg.src / name
+        pkg.replace(f'{name}/index.theme', 'Inherits=hicolor', '')
+        (theme / 'index-hidpi.theme').unlink()
+        shutil.copytree(theme, pkg.sdk.usr / 'share/icons' / name, symlinks=True)
+        docs = pkg.sdk.usr / 'share/doc/xfce' / name
+        shutil.copytree(pkg.src / 'licenses', docs / 'licenses')
+        for notice in ('AUTHORS', 'CONTRIBUTORS'):
+            shutil.copyfile(pkg.src / notice, docs / notice)
     elif name == 'fontforge':
         # Build a headless font generator on the host. Only its output ships.
         disabled = ('GUI PYTHON_SCRIPTING PYTHON_EXTENSION LIBSPIRO LIBGIF LIBJPEG '

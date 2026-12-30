@@ -118,7 +118,7 @@ class Stage:
             ET.SubElement(group, 'property', name='enabled', type='bool', value='false')
         session.write(self.tree / channels / 'xfce4-session.xml')
         settings = ET.parse(root / channels / 'xsettings.xml')
-        settings.find(".//property[@name='IconThemeName']").set('value', 'adwaita-xfce')
+        settings.find(".//property[@name='IconThemeName']").set('value', 'elementary-xfce')
         settings.write(self.tree / channels / 'xsettings.xml')
         shortcuts = ET.parse(root / channels / 'xfce4-keyboard-shortcuts.xml')
         commands = shortcuts.find("./property[@name='commands']/property[@name='default']")
@@ -142,16 +142,13 @@ class Stage:
             for template in sorted(term.glob(pattern)):
                 target = self.copy(f'{directory}/{template.stem}', template)
                 target.write_text(re.sub(r'^_', '', template.read_text(), flags=re.MULTILINE))
-        for size in ('16x16', '32x32', '48x48', 'scalable'):
-            for icon in sorted((term / 'icons' / size).glob('org.xfce.terminal*')):
-                self.copy(f'usr/share/icons/hicolor/{size}/apps/{icon.name}', icon)
 
     def resources(self, tmp):
         self.terminal_resources()
         self.copy('usr/share/backgrounds/xfce/fossa64.png')
         for directory in ('usr/etc/xdg/menus', 'usr/share/desktop-directories',
                           'usr/share/themes/Default/xfwm4', 'usr/share/doc/xfce',
-                          'usr/share/icons/adwaita-xfce'):
+                          'usr/share/icons/elementary-xfce'):
             self.data(directory)
         for helper in ('thunar', 'xfce4-terminal'):
             self.copy(f'usr/share/xfce4/helpers/{helper}.desktop')
@@ -167,11 +164,6 @@ class Stage:
                 command = ('dbus-send --session --print-reply --dest=org.xfce.FileManager '
                            '/org/xfce/FileManager org.xfce.FileManager.DisplayPreferencesDialog string: string:')
                 path.write_text(path.read_text().replace('Exec=thunar-settings', 'Exec=' + command))
-        for theme, sizes in [('Adwaita', '16x16 scalable symbolic'),
-                             ('hicolor', '16x16 32x32 48x48 scalable')]:
-            self.copy(f'usr/share/icons/{theme}/index.theme')
-            for size in sizes.split():
-                self.data(f'usr/share/icons/{theme}/{size}')
         for font in ('Sans', 'Sans-Bold', 'SansMono', 'SansMono-Bold', 'Serif'):
             self.copy(f'usr/share/fonts/dejavu/DejaVu{font}.ttf')
 

@@ -39,7 +39,7 @@ def pack(tmp, output, package, utilities, policies, install_test):
     svctl = build / 'coreutils/svctl.elf'
     files = sorted(path for path in stage.rglob('*') if path.is_file())
     subprocess.run([sys.executable, 'src/tools/packers/mksilliconfs.py', image,
-                    '--inodes', '4096', '--reserve-mib', '112' if install_test else '32',
+                    '--inodes', '16384', '--reserve-mib', '160' if install_test else '32',
                     '--size-from', *files,
                     *programs, *runtime, svctl, service, *policies, *utilities], check=True)
     args = [build / 'populate_root', image, *programs, '--stage', stage, '--service', service,
