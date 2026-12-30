@@ -7,6 +7,7 @@ import cxx
 from sdk import SDK, build, jobs, port
 
 autotools = {
+    'yaml': '',
     'libffi': '--disable-docs --disable-exec-static-tramp',
     'expat': '--without-docbook --without-xmlwf --without-tests --without-examples',
     'pcre2': '--enable-unicode --disable-jit --disable-pcre2test-libreadline --disable-pcre2grep-callout',
@@ -38,6 +39,12 @@ for name in (
 
 meson = {
     'xkeyboard-config': '-Dnls=false',
+    'glib': ('-Dselinux=disabled -Dxattr=false -Dlibmount=disabled -Dman=false -Dsysprof=disabled '
+             '-Dtests=false -Dnls=disabled -Dlibelf=disabled -Dintrospection=disabled'),
+    'dbus': ('-Dauto_features=disabled -Depoll=disabled -Dinotify=disabled '
+             '-Dsystemd=disabled -Dmodular_tests=disabled'),
+    'at-spi2-core': ('-Duse_systemd=false -Dgtk2_atk_adaptor=false -Dintrospection=disabled '
+                     '-Ddbus_daemon=/usr/bin/dbus-daemon -Dx11=enabled'),
     'fribidi': '-Ddocs=false -Dtests=false',
     'pixman': '-Dtests=disabled -Ddemos=disabled -Dgtk=disabled',
 }
@@ -45,6 +52,8 @@ meson = {
 
 def configure(pkg):
     name = pkg.src.name
+    if name == 'glib':
+        pkg.run(['patch', '--batch', '-p1', '-i', port / 'glib.patch'])
     if name in autotools:
         pkg.autotools(autotools[name])
     elif name in meson:

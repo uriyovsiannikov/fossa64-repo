@@ -1,0 +1,34 @@
+--- a/gio/gcredentialsprivate.h
++++ b/gio/gcredentialsprivate.h
+@@ -106,3 +106,4 @@
+ 
+-#ifdef __linux__
++/* The Fossa64 local socket ABI supplies struct ucred via SO_PEERCRED. */
++#if defined(__linux__) || defined(__Fossa64__)
+ #define G_CREDENTIALS_SUPPORTED 1
+@@ -113,3 +114,5 @@
+ #define G_CREDENTIALS_SOCKET_GET_CREDENTIALS_SUPPORTED 1
++#ifndef __Fossa64__
+ #define G_CREDENTIALS_SPOOFING_SUPPORTED 1
++#endif
+ #define G_CREDENTIALS_HAS_PID 1
+--- a/meson.build
++++ b/meson.build
+@@ -496,3 +496,3 @@
+   '''
+-if host_system != 'android' and cc.compiles(statx_code, name : 'statx() test')
++if host_system not in ['android', 'fossa64'] and cc.compiles(statx_code, name : 'statx() test')
+   glib_conf.set('HAVE_STATX', 1)
+@@ -816,3 +816,6 @@
+ foreach f : functions
+-  if cc.has_function(f)
++  # The libc declarations exist but the kernel uses poll and native file events.
++  if host_system == 'fossa64' and f in ['epoll_create1', 'inotify_init1']
++    set_variable('have_func_' + f, false)
++  elif cc.has_function(f)
+     define = 'HAVE_' + f.underscorify().to_upper()
+@@ -1044,3 +1047,3 @@
+ # Check for eventfd(2)
+-if cc.links('''#include <sys/eventfd.h>
++if host_system != 'fossa64' and cc.links('''#include <sys/eventfd.h>
+                #include <unistd.h>
