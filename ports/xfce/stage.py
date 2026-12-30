@@ -1,4 +1,4 @@
-"""Assemble the desktop payload without host binaries, APK scripts or symlinks."""
+"""Assemble the desktop payload from the private Fossa64 builds."""
 import os
 from pathlib import Path
 import re
@@ -13,11 +13,10 @@ build = port.parents[1] / 'build/xfce'
 root = build / 'core'
 base = b'/libexec/ld-fossa64.so.1\0'
 native = b'/usr/lib/ld-fossa64.so.1\0'
-musl = b'/lib/ld-musl-x86_64.so.1\0'
 
 
 def retarget(path):
-    # The three paths have equal size. Change only the PT_INTERP segment,
+    # Both native paths have equal size. Change only the PT_INTERP segment,
     # leaving offsets, loadable segments and ordinary strings intact.
     with path.open('r+b') as f:
         header = f.read(64)
@@ -30,7 +29,7 @@ def retarget(path):
             kind, start, length = struct.unpack('<I4xQ16xQ', f.read(40))
             if kind == 3:
                 f.seek(start)
-                if length != len(native) or f.read(length) not in (base, native, musl):
+                if length != len(native) or f.read(length) not in (base, native):
                     raise ValueError(f'unexpected interpreter in {path}')
                 f.seek(start)
                 f.write(native)
@@ -69,17 +68,14 @@ class Stage:
         if re.search(r'\((?:RPATH|RUNPATH)\).*?\[[^\]]+\]', dynamic):
             raise ValueError(f'unexpected runtime search path in {name}')
         for dep in re.findall(r'\(NEEDED\).*?\[(.*?)\]', dynamic):
-            if dep in ('libc.musl-x86_64.so.1', 'libc.so.1'):
+            if dep == 'libc.so.1':
                 continue  # provided by the native musl interpreter
             if '/' in dep or dep in ('', '.', '..'):
                 raise ValueError(f'invalid library name in {name}: {dep}')
-            for libdir in ('usr/lib', 'lib'):
-                file = root / libdir / dep
-                if file.is_file():
-                    self.elf('usr/lib/' + dep, file)
-                    break
-            else:
+            file = root / 'usr/lib' / dep
+            if not file.is_file() or not file.resolve().is_relative_to(root):
                 raise FileNotFoundError(f'{name} needs {dep}')
+            self.elf('usr/lib/' + dep, file)
 
     def programs(self):
         for name in ('Xfossa', 'startxfce4', 'iceauth', 'xfce4-terminal'):
@@ -116,6 +112,8 @@ class Stage:
             path.write_text(path.read_text().replace('/usr/bin/Thunar', '/usr/bin/thunar'))
         self.copy('usr/etc/xdg/tumbler/tumbler.rc')
         self.data('usr/share/X11/xkb')
+        self.data('usr/share/X11/locale')
+        self.copy('usr/share/X11/XErrorDB')
         self.copy('usr/etc/fonts/fonts.conf', port / 'fonts.conf')
         self.copy('usr/etc/xdg/xfce4/panel/default.xml', port / 'panel.xml')
         # The session starts xfsettingsd itself. Keep its SM metadata
@@ -175,7 +173,7 @@ class Stage:
             if plugin.name != 'thunar-tpa.desktop':
                 self.copy(plugin.relative_to(root))
         for entry in sorted(root.glob('usr/share/applications/*.desktop')):
-            if entry.stem in ('xfce4-web-browser', 'xfce4-mail-reader'):
+            if entry.stem in ('xfce4-web-browser', 'xfce4-mail-reader', 'org.gnome.Vte.App.Gtk3'):
                 continue
             path = self.copy(entry.relative_to(root))
             if entry.stem == 'thunar-settings':
@@ -202,7 +200,8 @@ class Stage:
         for file in sorted(mime.iterdir()):
             if file.is_file():
                 self.copy('usr/share/mime/' + file.name, file)
-        self.copy('usr/share/doc/xfce/sources', port / 'sources')
+        for manifest in ('sources', 'dependencies'):
+            self.copy('usr/share/doc/xfce/' + manifest, port / manifest)
         self.copy('usr/share/doc/xfce/X.Org-COPYING', build / 'xorg-server-21.1.19/COPYING')
         self.copy('usr/share/doc/xfce/Terminal-COPYING', build / 'xfce4-terminal-1.1.3/COPYING')
 
