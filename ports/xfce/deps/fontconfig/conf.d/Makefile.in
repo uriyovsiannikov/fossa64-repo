@@ -181,7 +181,7 @@ am__uninstall_files_from_dir = { \
 am__installdirs = "$(DESTDIR)$(configdir)" "$(DESTDIR)$(templatedir)"
 DATA = $(config_DATA) $(template_DATA)
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
-am__DIST_COMMON = $(srcdir)/Makefile.in README
+am__DIST_COMMON = $(srcdir)/Makefile.in conf.d.txt
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 ACLOCAL = @ACLOCAL@
 AMTAR = @AMTAR@
@@ -381,7 +381,7 @@ top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 NULL = 
 BUILT_SOURCES = \
-	README			\
+	conf.d.txt			\
 	35-lang-normalize.conf	\
 	$(NULL)
 
@@ -708,7 +708,7 @@ uninstall-am: uninstall-configDATA uninstall-local \
 .PRECIOUS: Makefile
 
 
-README: $(srcdir)/conf.d.txt.in
+conf.d.txt: $(srcdir)/conf.d.txt.in
 	sed "s|\@TEMPLATEDIR\@|$(templatedir)|" $< > $@
 
 35-lang-normalize.conf: ../fc-lang/Makefile.am

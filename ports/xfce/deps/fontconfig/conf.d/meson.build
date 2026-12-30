@@ -90,10 +90,10 @@ custom_target('35-lang-normalize.conf',
   install_dir: fc_templatedir,
   install: true)
 
-# README
+# conf.d.txt
 readme_cdata = configuration_data()
 readme_cdata.set('TEMPLATEDIR', fc_templatedir)
-configure_file(output: 'README',
+configure_file(output: 'conf.d.txt',
   input: 'conf.d.txt.in',
   configuration: readme_cdata,
   install_dir: fc_configdir,

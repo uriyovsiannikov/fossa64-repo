@@ -23,7 +23,7 @@
 
 NULL =
 BUILT_SOURCES = 		\
-	README			\
+	conf.d.txt			\
 	35-lang-normalize.conf	\
 	$(NULL)
 DOC_SOURCES = conf.d.txt.in
@@ -102,7 +102,7 @@ template_DATA =				\
 	80-delicious.conf		\
 	90-synthetic.conf
 
-README: $(srcdir)/conf.d.txt.in
+conf.d.txt: $(srcdir)/conf.d.txt.in
 	sed "s|\@TEMPLATEDIR\@|$(templatedir)|" $< > $@
 
 35-lang-normalize.conf: ../fc-lang/Makefile.am
