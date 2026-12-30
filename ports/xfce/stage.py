@@ -175,6 +175,12 @@ class Stage:
                 command = ('dbus-send --session --print-reply --dest=org.xfce.FileManager '
                            '/org/xfce/FileManager org.xfce.FileManager.DisplayPreferencesDialog string: string:')
                 path.write_text(path.read_text().replace('Exec=thunar-settings', 'Exec=' + command))
+        # There is no fallback theme for a missing launcher icon.
+        available = {path.stem for path in icons.rglob('*') if path.suffix in ('.png', '.svg')}
+        for entry in (self.tree / 'usr/share/applications').glob('*.desktop'):
+            for name in re.findall(r'^Icon=(.+)$', entry.read_text(), re.MULTILINE):
+                if name not in available:
+                    raise ValueError(f'{entry.name}: missing elementary-xfce icon {name}')
         for font in ('Sans', 'Sans-Bold', 'SansMono', 'SansMono-Bold', 'Serif'):
             self.copy(f'usr/share/fonts/dejavu/DejaVu{font}.ttf')
 
