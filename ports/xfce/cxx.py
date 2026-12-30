@@ -35,8 +35,12 @@ def libstdcxx(pkg):
              '--disable-libstdcxx-backtrace', f'--with-gxx-include-dir={include}'], obj)
     # libtool links this library with -nostdlib. Provide the compiler builtins
     # and require all symbols to resolve at link time.
-    pkg.make(f'LIBS=-L{pkg.sdk.lib} -lunwind -lgcc -Wl,--eh-frame-hdr,-z,defs',
-             cwd=obj, target='install-strip')
+    # GCC resets MAKEFLAGS on recursive builds. Scope these to the shared
+    # library in the generated subdirectory makefile.
+    with (obj / 'src/Makefile').open('a') as makefile:
+        print(f'libstdc++.la: LIBS += -L{pkg.sdk.lib} -lunwind -lgcc -Wl,--eh-frame-hdr,-z,defs',
+              file=makefile)
+    pkg.make(cwd=obj, target='install-strip')
     headers = str(pkg.sdk.root) + include
     compiler = shlex.join([cc, '-nostdinc++', f'-I{headers}', f'-I{headers}/{target}'])
     pkg.sdk.cpp.write_text(f"""#!/bin/sh
