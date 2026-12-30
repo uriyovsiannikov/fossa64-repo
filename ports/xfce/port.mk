@@ -5,7 +5,7 @@ XFCE_TOOLS := $(XFCE_DIR)/startxfce4 $(XFCE_DIR)/iceauth
 XFCE_SERVER := $(XFCE_DIR)/Xfossa
 XFCE_CC := $(SYSROOT)/bin/musl-gcc
 export XFCE_LOADER_FLAG := -Wl,--dynamic-linker=/usr/lib/ld-fossa64.so.1
-XFCE_VERSION := 4.20.0
+XFCE_VERSION := 4.20.0.1
 XFCE_PACKAGE := $(ARCHIVES)/xfce-$(XFCE_VERSION).spkg
 
 .PHONY: xfce-deps xorg
