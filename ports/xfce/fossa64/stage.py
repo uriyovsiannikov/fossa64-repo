@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import struct
 import subprocess
@@ -143,7 +144,33 @@ class Stage:
                 target = self.copy(f'{directory}/{template.stem}', template)
                 target.write_text(re.sub(r'^_', '', template.read_text(), flags=re.MULTILINE))
 
+    def cursors(self, tmp):
+        deps = port.parent / 'deps'
+        source = deps / 'dmz-cursor-theme'
+        # Build the host tool in the staging scratch directory. The original
+        # DMZ scripts preserve frame delays, hotspots and legacy shape names.
+        (tmp / 'config.h').write_text('#define PACKAGE_VERSION "1.0.9"\n')
+        flags = subprocess.check_output(
+            ['pkg-config', '--cflags', '--libs', 'xcursor', 'libpng', 'x11'], text=True)
+        subprocess.run([*shlex.split(os.environ.get('HOST_CC', 'cc')), '-O2', '-I', tmp,
+                        deps / 'xcursorgen/xcursorgen.c', '-o', tmp / 'xcursorgen',
+                        *shlex.split(flags)], check=True)
+        env = dict(os.environ, PATH=f"{tmp}:{os.environ['PATH']}")
+        icons = Path('usr/share/icons')
+        for name in ('DMZ-White', 'DMZ-Black'):
+            work = tmp / name
+            shutil.copytree(source / name / 'pngs', work / 'pngs')
+            subprocess.run(['sh', '-e', 'make.sh'], cwd=work / 'pngs', env=env, check=True)
+            self.copy(icons / name / 'index.theme', source / name / 'index.theme')
+            # Package ordinary files so alias names also work on SilliconFS.
+            for cursor in sorted((work / 'xcursors').iterdir()):
+                self.copy(icons / name / 'cursors' / cursor.name, cursor)
+        # Xlib clients starting before xfsettingsd use the default theme.
+        self.copy(icons / 'default/index.theme', source / 'default.theme')
+        self.copy('usr/share/doc/xfce/dmz-cursor-theme/COPYING', source / 'COPYING')
+
     def resources(self, tmp):
+        self.cursors(tmp)
         self.terminal_resources()
         self.copy('usr/share/backgrounds/xfce/fossa64.png')
         for directory in ('usr/etc/xdg/menus', 'usr/share/desktop-directories',
