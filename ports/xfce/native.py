@@ -1,5 +1,6 @@
 """Populate a new desktop SDK in dependency order, solely from pinned sources."""
 from pathlib import Path
+import shutil
 import tempfile
 
 import cxx
@@ -16,10 +17,27 @@ autotools = {
     'fontconfig': '--disable-docs --disable-cache-build ac_cv_func_fstatfs=no',
     'tiff': ('--disable-tools --disable-tests --disable-contrib --disable-docs --disable-cxx '
              '--disable-webp --disable-zstd --disable-lzma --disable-jbig'),
+    'xtrans': '',
+    'libXau': '',
+    'libXdmcp': '',
+    'libX11': '--disable-specs --disable-malloc0returnsnull --disable-composecache',
+    'libXext': '--disable-specs',
+    'libICE': '--disable-docs',
+    'libSM': '--without-libuuid --disable-docs',
+    'libXt': '--disable-specs',
+    'libXmu': '--disable-docs',
     'libxml2': '--without-python --without-lzma --without-icu --without-ftp --without-http',
 }
 
+for name in (
+    'libXrender libXfixes libXcursor libXdamage libXcomposite libXi libXinerama libXrandr '
+    'libXpresent libXres libXtst libxkbfile libfontenc libXfont2 libXft xcb-util libXxf86vm '
+    'libXxf86dga iceauth xauth xprop xwininfo xkbcomp setxkbmap xrandr xdpyinfo'
+).split():
+    autotools[name] = '--disable-malloc0returnsnull --disable-specs --disable-docs'
+
 meson = {
+    'xkeyboard-config': '-Dnls=false',
     'fribidi': '-Ddocs=false -Dtests=false',
     'pixman': '-Dtests=disabled -Ddemos=disabled -Dgtk=disabled',
 }
@@ -31,6 +49,19 @@ def configure(pkg):
         pkg.autotools(autotools[name])
     elif name in meson:
         pkg.meson(meson[name])
+    elif name == 'xorgproto':
+        pkg.autotools('--enable-legacy')
+        shutil.copyfile(pkg.src / 'config.sub', pkg.sdk.tmp / 'config.sub')
+    elif name == 'xcb-proto':
+        pkg.autotools(PYTHON='python3')
+    elif name == 'libxcb':
+        # Generate the protocol bindings with the matching xcbgen release.
+        python = next(pkg.sdk.lib.glob('python*/site-packages'))
+        pkg.autotools('--disable-devel-docs --without-doxygen', PYTHONPATH=str(python))
+    elif name == 'startup-notification':
+        # The bundled GNU config.sub predates the musl triplet.
+        shutil.copyfile(pkg.sdk.tmp / 'config.sub', pkg.src / 'config.sub')
+        pkg.autotools(lf_cv_sane_realloc='yes')
     elif name == 'libunwind':
         cxx.libunwind(pkg)
     elif name == 'gcc':
