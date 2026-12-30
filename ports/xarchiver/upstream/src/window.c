@@ -3300,7 +3300,8 @@ GtkWidget *xa_main_window_find_image (gchar *filename, GtkIconSize size)
   if (ext)
   {
     *ext = 0;
-    file_pixbuf = gtk_icon_theme_load_icon(icon_theme, name, size, (GtkIconLookupFlags) 0, NULL);
+    if (gtk_icon_theme_has_icon(icon_theme, name))
+      file_pixbuf = gtk_icon_theme_load_icon(icon_theme, name, size, (GtkIconLookupFlags) 0, NULL);
   }
 
   g_free(name);
