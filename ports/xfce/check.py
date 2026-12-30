@@ -103,18 +103,23 @@ class Frame:
         return sum(self.pixels.count(rgb, i, i + 3 * width)
                    for i in range(3 * (y * 1024 + x), 3 * ((y + height) * 1024 + x), 3 * 1024))
 
-    def desktop(self):
-        # Check both distinctive regions of the textured Fossa64 wallpaper.
-        # With aspect-preserving scaling the whole 16:9 image fits in 4:3.
-        def matches(x, y, red, green, blue):
-            start = 3 * (y * 1024 + x)
-            r, g, b = self.pixels[start:start + 3]
-            return abs(r - red) < 30 and abs(g - green) < 30 and abs(b - blue) < 30
+    def patch_count(self, x, y, color):
+        # Sample a 40x40 patch. Scaling and texture change individual pixels.
+        count = 0
+        for row in range(y, y + 40, 2):
+            for col in range(x, x + 40, 2):
+                start = 3 * (row * 1024 + col)
+                rgb = self.pixels[start:start + 3]
+                if all(abs(a - b) < 30 for a, b in zip(rgb, color)):
+                    count += 1
+        return count
 
+    def desktop(self):
+        # Panel, Home folder, pink moon and the Fossa64 mascot at bottom right.
         return (self.count(0, 0, 900, 32, '353535') > 11000 and
                 self.count(25, 50, 80, 65, 'a4caee') > 500 and
-                matches(870, 260, 242, 146, 174) and
-                matches(910, 583, 224, 120, 63))
+                self.patch_count(850, 240, (243, 144, 167)) > 340 and
+                self.patch_count(920, 568, (202, 111, 65)) > 190)
 
     def file_icon(self):
         return self.count(44, 295, 35, 45, 'f6f5f4') > 800
