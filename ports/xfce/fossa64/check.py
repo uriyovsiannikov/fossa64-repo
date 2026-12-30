@@ -127,6 +127,16 @@ class Frame:
                 self.patch_count(800, 198, (243, 144, 167)) > 340 and
                 self.patch_count(886, 620, (202, 111, 65)) > 165)
 
+    def dmz_cursor(self, white):
+        # The pointer starts at screen center. Check its vertical outline
+        # and shaded interior so a stock X cursor cannot pass as either DMZ.
+        for y in range(389, 394):
+            start = 3 * (y * 1024 + 511)
+            edge, fill = self.pixels[start], self.pixels[start + 9]
+            if (fill - edge if white else edge - fill) < 200:
+                return False
+        return True
+
     def file_icon(self):
         return self.patch_count(42, 294, (231, 231, 231)) > 225
 
@@ -188,9 +198,11 @@ def check_packages():
 
 def check_live():
     session(1)
+    frame('dmz-white', lambda f: f.dmz_cursor(white=True))
     click(-390, -369)
     frame('terminal', lambda f: f.count(200, 230, 470, 170, '000000') > 70000)
     time.sleep(1)
+    enter('xfconf-query -c xsettings -p /Gtk/CursorThemeName -s DMZ-Black')
     enter('touch Desktop/xfce-test')
     if accel == 'tcg':
         time.sleep(2)
@@ -205,7 +217,9 @@ def check_live():
     press('ret')
     enter('exit')
     frame('notification', lambda f: f.desktop() and f.file_icon())
-    click(38, 0)
+    monitor('mouse_move 390 369')
+    frame('dmz-black', lambda f: f.dmz_cursor(white=False))
+    click(-352, -369)
     frame('thunar', lambda f: f.count(180, 160, 440, 340, 'ffffff') > 100000)
     # Wait for the launch before leaving the button. On TCG pointer
     # motion can otherwise be coalesced with the release into a drag.
