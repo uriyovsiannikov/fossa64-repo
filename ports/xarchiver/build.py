@@ -12,6 +12,7 @@ def build(app):
 #define LOCALEDIR "/usr/share/locale"
 #define PIXMAPSDIR "/usr/share/xarchiver/pixmaps"
 #define HTMLDIR "/usr/share/doc/xarchiver"
+#define HAVE_MMAP 1
 #define HAVE_MKDTEMP 1
 #define HAVE_STRCASESTR 1
 ''')
