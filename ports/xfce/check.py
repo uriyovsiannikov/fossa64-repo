@@ -104,10 +104,17 @@ class Frame:
                    for i in range(3 * (y * 1024 + x), 3 * ((y + height) * 1024 + x), 3 * 1024))
 
     def desktop(self):
-        # Panel, Home folder and the white mouse on the Xfce wallpaper.
+        # Check both distinctive regions of the textured Fossa64 wallpaper.
+        # With aspect-preserving scaling the whole 16:9 image fits in 4:3.
+        def matches(x, y, red, green, blue):
+            start = 3 * (y * 1024 + x)
+            r, g, b = self.pixels[start:start + 3]
+            return abs(r - red) < 30 and abs(g - green) < 30 and abs(b - blue) < 30
+
         return (self.count(0, 0, 900, 32, '353535') > 11000 and
                 self.count(25, 50, 80, 65, 'a4caee') > 500 and
-                self.count(700, 337, 127, 63, 'f1f3f5') > 3200)
+                matches(870, 260, 242, 146, 174) and
+                matches(910, 583, 224, 120, 63))
 
     def file_icon(self):
         return self.count(44, 295, 35, 45, 'f6f5f4') > 800

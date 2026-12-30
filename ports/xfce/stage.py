@@ -163,9 +163,10 @@ class Stage:
 
     def resources(self, tmp):
         self.terminal_resources()
+        self.copy('usr/share/backgrounds/xfce/fossa64.png')
         for directory in ('usr/etc/xdg/menus', 'usr/share/desktop-directories',
                           'usr/share/themes/Default/xfwm4', 'usr/share/doc/xfce',
-                          'usr/share/backgrounds/xfce', 'usr/share/icons/adwaita-xfce'):
+                          'usr/share/icons/adwaita-xfce'):
             self.data(directory)
         for helper in ('thunar', 'xfce4-terminal'):
             self.copy(f'usr/share/xfce4/helpers/{helper}.desktop')

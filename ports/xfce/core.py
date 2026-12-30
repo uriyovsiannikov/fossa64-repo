@@ -23,7 +23,8 @@ components = {
     'xfce4-appfinder': '',
     'xfce4-panel': f'{libraries} {x11}',
     'xfce4-session': f'{x11} --disable-polkit',
-    'xfdesktop': f'{x11} --disable-tests --enable-file-icons',
+    'xfdesktop': (f'{x11} --disable-tests --enable-file-icons '
+                  '--with-default-backdrop-filename=/usr/share/backgrounds/xfce/fossa64.png'),
     'xfwm4': '--disable-epoxy',
 }
 
@@ -66,9 +67,13 @@ def compile_core(tmp):
     logs.mkdir(exist_ok=True)
     for name, options in components.items():
         src = tmp / archives[name].removesuffix('.tar.bz2')
-        if name == 'tumbler':
-            subprocess.run(['patch', '--batch', '-p1', '-i', port / 'tumbler.patch'],
+        if name in ('tumbler', 'xfdesktop'):
+            subprocess.run(['patch', '--batch', '-p1', '-i', port / f'{name}.patch'],
                            cwd=src, check=True)
+        install = ['make', f'DESTDIR={root}', 'install-strip']
+        if name == 'xfdesktop':
+            shutil.copyfile(port / 'fossa64.png', src / 'backgrounds/fossa64.png')
+            install.append('backgrounds_DATA=fossa64.png')
         obj = tmp / name
         obj.mkdir()
         print('XFCE: building', src.name, flush=True)
@@ -79,7 +84,7 @@ def compile_core(tmp):
                      f'--with-sysroot={root}', '--disable-static', *options.split()]
         logfile = logs / f'{name}.log'
         with logfile.open('w') as log:
-            for command in (configure, ['make', '-j' + jobs], ['make', f'DESTDIR={root}', 'install-strip']):
+            for command in (configure, ['make', '-j' + jobs], install):
                 status = subprocess.run(command, cwd=obj, env=env, stdout=log, stderr=subprocess.STDOUT)
                 if status.returncode:
                     print(logfile.read_text(errors='replace')[-2400:])
