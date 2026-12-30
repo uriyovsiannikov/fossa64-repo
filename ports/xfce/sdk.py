@@ -25,8 +25,9 @@ class SDK:
         self.lib = self.usr / 'lib'
         self.lib.mkdir(parents=True)
         self.cpp = self.tools / 'fossa-c++'
-        self.includes = [f'-I{self.usr}/include', '-U__linux__', '-Ulinux', '-U__linux']
-        self.link = [f'-L{musl}/lib', f'-L{self.lib}',
+        self.includes = [f'-I{self.usr}/include', '-U__linux__', '-Ulinux', '-U__linux',
+                         f'-ffile-prefix-map={tmp}=.', f'-ffile-prefix-map={musl}=/usr']
+        self.link = [f'-L{musl}/lib', f'-L{self.lib}', os.environ['XFCE_LOADER_FLAG'],
                      f'-Wl,--sysroot={self.root},--allow-shlib-undefined,-rpath-link,{self.lib}']
         self.pc = [f'{self.lib}/pkgconfig', f'{self.usr}/share/pkgconfig']
         self.native = dict(os.environ, LC_ALL='C', PATH=f"{self.tools}:{os.environ['PATH']}")

@@ -31,9 +31,11 @@ components = {
 
 def environment(root):
     lib = root / 'usr/lib'
+    loader = os.environ['XFCE_LOADER_FLAG']
     env = dict(os.environ, LC_ALL='C', CC=str(musl / 'bin/musl-gcc'),
                CPPFLAGS=f'-I{root}/usr/include -U__linux__ -Ulinux -U__linux',
-               CFLAGS='-O2', LDFLAGS=f'-L{musl}/lib -L{lib} -Wl,--sysroot={root},--allow-shlib-undefined',
+               CFLAGS=f'-O2 -ffile-prefix-map={root.parent}=. -ffile-prefix-map={musl}=/usr',
+               LDFLAGS=f'-L{musl}/lib -L{lib} {loader} -Wl,--sysroot={root},--allow-shlib-undefined',
                PKG_CONFIG_PATH='', PKG_CONFIG_SYSROOT_DIR=str(root),
                PKG_CONFIG_LIBDIR=f'{lib}/pkgconfig:{root}/usr/share/pkgconfig',
                ICEAUTH='/usr/bin/iceauth')

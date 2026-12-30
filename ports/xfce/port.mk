@@ -4,6 +4,7 @@ XFCE_RUNTIME := $(XFCE_DIR)/ld-fossa64.so.1
 XFCE_TOOLS := $(XFCE_DIR)/startxfce4 $(XFCE_DIR)/iceauth
 XFCE_SERVER := $(XFCE_DIR)/Xfossa
 XFCE_CC := $(SYSROOT)/bin/musl-gcc
+export XFCE_LOADER_FLAG := -Wl,--dynamic-linker=/usr/lib/ld-fossa64.so.1
 XFCE_VERSION := 4.20.0
 XFCE_PACKAGE := $(ARCHIVES)/xfce-$(XFCE_VERSION).spkg
 
@@ -38,8 +39,10 @@ $(XFCE_DIR)/xfce4-terminal: $(XFCE_DIR)/core.ready $(XFCE_PORT)/terminal.sh \
 		$(XFCE_PORT)/terminal.patch $(LIBC_ARCHIVE) $(SHARED_LIBC)
 	bash $(XFCE_PORT)/terminal.sh
 
-$(XFCE_TOOLS): $(XFCE_DIR)/%: $(XFCE_PORT)/%.c $(LIBC_ARCHIVE) $(SHARED_LIBC) | $(XFCE_DIR)
-	$(XFCE_CC) -O2 -Wall -Wextra -Werror "$<" -o "$@"
+# The launcher runs on the base loader so it can diagnose an incomplete install.
+$(XFCE_DIR)/iceauth: private TOOL_LDFLAGS := $(XFCE_LOADER_FLAG)
+$(XFCE_TOOLS): $(XFCE_DIR)/%: $(XFCE_PORT)/%.c $(XFCE_PORT)/port.mk $(LIBC_ARCHIVE) $(SHARED_LIBC) | $(XFCE_DIR)
+	$(XFCE_CC) -O2 -Wall -Wextra -Werror "$<" $(TOOL_LDFLAGS) -o "$@"
 
 XFCE_USR := $(XFCE_DIR)/sysroot/usr
 $(XFCE_DIR)/libgiofossa.so: $(XFCE_PORT)/monitor.c $(XFCE_DIR)/sysroot.ready \

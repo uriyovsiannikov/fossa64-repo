@@ -28,7 +28,7 @@ sys_root = '$d/sysroot'
 pkg_config_libdir = ['$d/sysroot/usr/lib/pkgconfig', '$d/sysroot/usr/share/pkgconfig']
 [built-in options]
 c_args = ['-I$d/sysroot/usr/include', '-I$FOSSA64_SRC/src/include', '-U__linux__', '-Ulinux', '-U__linux']
-c_link_args = ['-L$d/sysroot/usr/lib', '-Wl,--sysroot=$d/sysroot,--allow-shlib-undefined,-rpath-link,$d/sysroot/usr/lib']
+c_link_args = ['$XFCE_LOADER_FLAG', '-L$d/sysroot/usr/lib', '-Wl,--sysroot=$d/sysroot,--allow-shlib-undefined,-rpath-link,$d/sysroot/usr/lib']
 CROSS
 obj=build-$x
 setup=()

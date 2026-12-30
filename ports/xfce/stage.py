@@ -11,29 +11,8 @@ from xml.etree import ElementTree as ET
 port = Path(__file__).resolve().parent
 build = port.parents[1] / 'build/xfce'
 root = build / 'core'
-base = b'/libexec/ld-fossa64.so.1\0'
-native = b'/usr/lib/ld-fossa64.so.1\0'
-
-
-def retarget(path):
-    # Both native paths have equal size. Change only the PT_INTERP segment,
-    # leaving offsets, loadable segments and ordinary strings intact.
-    with path.open('r+b') as f:
-        header = f.read(64)
-        if header[:6] != b'\x7fELF\x02\x01' or struct.unpack_from('<H', header, 18)[0] != 62:
-            raise ValueError(f'not an x86_64 ELF file: {path}')
-        offset, = struct.unpack_from('<Q', header, 32)
-        size, count = struct.unpack_from('<HH', header, 54)
-        for i in range(count):
-            f.seek(offset + i * size)
-            kind, start, length = struct.unpack('<I4xQ16xQ', f.read(40))
-            if kind == 3:
-                f.seek(start)
-                if length != len(native) or f.read(length) not in (base, native):
-                    raise ValueError(f'unexpected interpreter in {path}')
-                f.seek(start)
-                f.write(native)
-                return
+base = '/libexec/ld-fossa64.so.1'
+native = '/usr/lib/ld-fossa64.so.1'
 
 
 class Stage:
@@ -58,13 +37,19 @@ class Stage:
             return
         self.installed.add(name)
         target = self.copy(name, source)
-        # The launcher uses the base loader so it can diagnose a missing
-        # loader. All desktop clients use the packaged musl interpreter.
-        if name != 'usr/bin/startxfce4':
-            retarget(target)
+        with target.open('rb') as stream:
+            header = stream.read(20)
+        if header[:6] != b'\x7fELF\x02\x01' or struct.unpack_from('<H', header, 18)[0] != 62:
+            raise ValueError(f'not an x86_64 ELF file: {name}')
         target.chmod(0o755)
-        dynamic = subprocess.check_output(['readelf', '-dW', target], text=True,
+        dynamic = subprocess.check_output(['readelf', '-ldW', target], text=True,
                                           env=dict(os.environ, LC_ALL='C'))
+        interp = re.search(r'\[Requesting program interpreter: ([^]]+)\]', dynamic)
+        expected = base if name == 'usr/bin/startxfce4' else native
+        if interp is not None and interp[1] != expected:
+            raise ValueError(f'unexpected interpreter in {name}: {interp[1]}')
+        if interp is None and name.startswith(('usr/bin/', 'usr/libexec/')):
+            raise ValueError(f'missing interpreter in {name}')
         if re.search(r'\((?:RPATH|RUNPATH)\).*?\[[^\]]+\]', dynamic):
             raise ValueError(f'unexpected runtime search path in {name}')
         for dep in re.findall(r'\(NEEDED\).*?\[(.*?)\]', dynamic):
