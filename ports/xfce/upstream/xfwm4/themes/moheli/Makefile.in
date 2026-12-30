@@ -154,7 +154,7 @@ am__uninstall_files_from_dir = { \
 am__installdirs = "$(DESTDIR)$(themedir)"
 DATA = $(theme_DATA)
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
-am__DIST_COMMON = $(srcdir)/Makefile.in README
+am__DIST_COMMON = $(srcdir)/Makefile.in COPYING
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 ACLOCAL = @ACLOCAL@
 AMTAR = @AMTAR@
@@ -362,7 +362,7 @@ top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 themedir = $(datadir)/themes/Moheli/xfwm4
 theme_DATA = \
-	README								\
+	COPYING								\
 	themerc								\
 	bottom-active.png						\
 	bottom-active.xpm						\

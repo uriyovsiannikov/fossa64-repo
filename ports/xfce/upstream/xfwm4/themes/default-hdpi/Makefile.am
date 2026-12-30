@@ -187,7 +187,7 @@ XPM_FILES = 								\
 	top-right-inactive.xpm
 
 theme_DATA = 								\
-	README								\
+	COPYING								\
 	themerc								\
 	$(XPM_FILES)							\
 	$(PNG_FILES)

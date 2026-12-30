@@ -1269,7 +1269,6 @@ bonus_files = files(
     'CONTRIBUTING.md',
     'COPYING',
     'NEWS',
-    'README',
 )
 
 if platform_unix

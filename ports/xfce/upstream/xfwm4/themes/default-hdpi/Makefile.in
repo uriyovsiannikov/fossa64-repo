@@ -154,7 +154,7 @@ am__uninstall_files_from_dir = { \
 am__installdirs = "$(DESTDIR)$(themedir)"
 DATA = $(noinst_DATA) $(theme_DATA)
 am__tagged_files = $(HEADERS) $(SOURCES) $(TAGS_FILES) $(LISP)
-am__DIST_COMMON = $(srcdir)/Makefile.in README
+am__DIST_COMMON = $(srcdir)/Makefile.in COPYING
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 ACLOCAL = @ACLOCAL@
 AMTAR = @AMTAR@
@@ -548,7 +548,7 @@ XPM_FILES = \
 	top-right-inactive.xpm
 
 theme_DATA = \
-	README								\
+	COPYING								\
 	themerc								\
 	$(XPM_FILES)							\
 	$(PNG_FILES)

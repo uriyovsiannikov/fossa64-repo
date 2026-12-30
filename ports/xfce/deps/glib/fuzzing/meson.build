@@ -72,10 +72,10 @@ foreach target_name : fuzz_targets
 
   # If the FuzzingEngine isn’t available, build some unit tests to check that
   # the fuzzing files do basically work. This doesn’t do any actual fuzzing though.
-  # Pass in the README as an arbitrary fuzzing input, just so we have something.
+  # Pass in this build file as an arbitrary fuzzing input, just so we have something.
   if build_tests and not have_fuzzing_engine
     test(target_name, exe,
-      args : files('README.md'),
+      args : files('meson.build'),
       suite : 'fuzzing',
     )
   endif

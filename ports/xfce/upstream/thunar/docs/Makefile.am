@@ -3,8 +3,7 @@ SUBDIRS =								\
 	papers								\
 	reference
 
-doc_DATA =								\
-	README.gtkrc
+doc_DATA =
 
 man_MANS =								\
 	Thunar.1

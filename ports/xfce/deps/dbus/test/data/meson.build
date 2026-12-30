@@ -90,7 +90,6 @@ data_to_install = [
     'sha-1/bit-messages.sha1',
     'sha-1/byte-hashes.sha1',
     'sha-1/byte-messages.sha1',
-    'sha-1/Readme.txt',
     'systemd-activation/com.example.ReceiveDenied.service',
     'systemd-activation/com.example.SendDenied.service',
     'systemd-activation/com.example.SendDeniedByAppArmorName.service',

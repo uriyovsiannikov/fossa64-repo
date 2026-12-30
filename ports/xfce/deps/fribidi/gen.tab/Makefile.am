@@ -36,7 +36,7 @@ AM_CPPFLAGS = \
 		-I$(top_srcdir)/lib
 
 UCD_FILES = \
-		unidata/ReadMe.txt \
+		unidata/UnicodeVersion.txt \
 		unidata/UnicodeData.txt \
 		unidata/BidiMirroring.txt \
 		unidata/BidiBrackets.txt \
@@ -121,7 +121,7 @@ brackets-type.tab.i: \
 gen_unicode_version = gen-unicode-version$(EXEEXT)
 
 fribidi-unicode-version.h: \
-		unidata/ReadMe.txt \
+		unidata/UnicodeVersion.txt \
 		unidata/BidiMirroring.txt \
 		$(gen_unicode_version)
 	$(AM_V_GEN) ./$(gen_unicode_version) $^ > $@ \

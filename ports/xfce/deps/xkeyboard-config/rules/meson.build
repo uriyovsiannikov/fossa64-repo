@@ -1,5 +1,5 @@
 # And some files that are a straight install
-install_data('README', 'xkb.dtd', 'xfree98',
+install_data('xkb.dtd', 'xfree98',
              install_dir: dir_xkb_rules)
 
 base_xml = files('base.xml')

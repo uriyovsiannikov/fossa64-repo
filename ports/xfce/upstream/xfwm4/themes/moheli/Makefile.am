@@ -1,6 +1,6 @@
 themedir = $(datadir)/themes/Moheli/xfwm4
 theme_DATA = 								\
-	README								\
+	COPYING								\
 	themerc								\
 	bottom-active.png						\
 	bottom-active.xpm						\

@@ -15,7 +15,6 @@ dist_doc_DATA = \
   ChangeLog \
   LICENCE.md \
   NEWS \
-  README \
   SECURITY.md \
   doc/pcre2.txt \
   doc/pcre2-config.txt \
@@ -24,7 +23,6 @@ dist_doc_DATA = \
 
 dist_html_DATA = \
   doc/html/NON-AUTOTOOLS-BUILD.txt \
-  doc/html/README.txt \
   doc/html/index.html \
   doc/html/pcre2-config.html \
   doc/html/pcre2.html \

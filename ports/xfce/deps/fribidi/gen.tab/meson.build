@@ -37,7 +37,7 @@ gen_unicode_version = executable('gen-unicode-version',
   native: true)
 
 fribidi_unicode_version_h = custom_target('fribidi-unicode-version.h',
-  input: files('unidata/ReadMe.txt', 'unidata/BidiMirroring.txt'),
+  input: files('unidata/UnicodeVersion.txt', 'unidata/BidiMirroring.txt'),
   output: 'fribidi-unicode-version.h',
   command: [gen_unicode_version, '@INPUT0@', '@INPUT1@', 'gen-unicode-version'],
   capture: true,
