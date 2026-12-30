@@ -858,12 +858,8 @@ terminal_widget_update_highlight_urls (TerminalWidget *widget)
                                            PCRE2_CASELESS | PCRE2_UTF | PCRE2_NO_UTF_CHECK | PCRE2_MULTILINE,
                                            &error);
 
-          if (error == NULL && (!vte_regex_jit (regex, PCRE2_JIT_COMPLETE, &error) ||
-                                !vte_regex_jit (regex, PCRE2_JIT_PARTIAL_SOFT, &error)))
-            {
-              g_critical ("Failed to JIT regular expression '%s': %s\n", pattern->pattern, error->message);
-              g_clear_error (&error);
-            }
+          /* Fossa64 does not allow executable anonymous mappings.
+           * VTE can match the compiled PCRE2 pattern without JIT. */
           if (G_UNLIKELY (error != NULL))
             {
               g_critical ("Failed to parse regular expression pattern %d: %s", i, error->message);

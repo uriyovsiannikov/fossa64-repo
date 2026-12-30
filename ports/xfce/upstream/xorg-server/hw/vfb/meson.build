@@ -1,5 +1,6 @@
 srcs = [
     'InitInput.c',
+    'fossa.c',
     'InitOutput.c',
     '../../mi/miinitext.c',
     '../../mi/miinitext.h',

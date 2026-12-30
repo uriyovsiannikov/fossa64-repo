@@ -150,7 +150,7 @@ endif
 subdir('bigreq')
 subdir('damage')
 subdir('sync')
-subdir('bugs')
+# The 21.1.19 release archive does not ship test/bugs.
 
 if build_xorg
 # Tests that require at least some DDX functions in order to fully link

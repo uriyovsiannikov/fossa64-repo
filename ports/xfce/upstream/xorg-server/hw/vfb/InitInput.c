@@ -124,6 +124,9 @@ vfbMouseProc(DeviceIntPtr pDevice, int onoff)
 #undef NAXES
 }
 
+void fossa_start(DeviceIntPtr, DeviceIntPtr);
+void fossa_stop(void);
+
 void
 InitInput(int argc, char *argv[])
 {
@@ -133,14 +136,16 @@ InitInput(int argc, char *argv[])
     p = AddInputDevice(serverClient, vfbMouseProc, TRUE);
     k = AddInputDevice(serverClient, vfbKeybdProc, TRUE);
     xiclass = MakeAtom(XI_MOUSE, sizeof(XI_MOUSE) - 1, TRUE);
-    AssignTypeAndName(p, xiclass, "Xvfb mouse");
+    AssignTypeAndName(p, xiclass, "Fossa64 pointer");
     xiclass = MakeAtom(XI_KEYBOARD, sizeof(XI_KEYBOARD) - 1, TRUE);
-    AssignTypeAndName(k, xiclass, "Xvfb keyboard");
+    AssignTypeAndName(k, xiclass, "Fossa64 keyboard");
     (void) mieqInit();
+    fossa_start(p, k);
 }
 
 void
 CloseInput(void)
 {
+    fossa_stop();
     mieqFini();
 }

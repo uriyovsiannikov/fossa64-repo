@@ -67,12 +67,12 @@ OutputDirectory(char *outdir, size_t size)
     int r = -1;
 
 #ifndef WIN32
-    /* Can we write an xkm and then open it too? */
-    if (access(XKM_OUTPUT_DIR, W_OK | X_OK) == 0) {
-        directory = XKM_OUTPUT_DIR;
-        if (XKM_OUTPUT_DIR[strlen(XKM_OUTPUT_DIR) - 1] != '/')
-            pathsep = "/";
-    }
+    /* startxfce4 creates a private directory for this session. */
+    directory = getenv("XDG_RUNTIME_DIR");
+    if (!directory || directory[0] != '/' || strlen(directory) + 32 >= size ||
+        strspn(directory, "/abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.") != strlen(directory))
+        FatalError("Fossa64: invalid keymap output directory\n");
+    pathsep = "/";
 #else
     directory = Win32TempDir();
     pathsep = "\\";

@@ -66,9 +66,6 @@ def compile_core(tmp):
     logs.mkdir(exist_ok=True)
     for name, options in components.items():
         src = tmp / 'src' / name
-        if name in ('tumbler', 'xfdesktop'):
-            subprocess.run(['patch', '--batch', '-p1', '-i', port / f'{name}.patch'],
-                           cwd=src, check=True)
         install = ['make', f'DESTDIR={root}', 'install-strip']
         obj = tmp / name
         obj.mkdir()

@@ -7,8 +7,6 @@ d=$PWD
 x=xorg-server-21.1.19
 rm -rf -- "$x"
 cp -a "$port/../upstream/xorg-server" "$x"
-patch --batch -d "$x" -p1 < "$port/xserver.patch"
-cp "$port/fossa.c" "$x/hw/vfb/"
 # Match the XKB table installed with this desktop.
 sed -nE 's/^[[:space:]]*<([A-Z0-9]+)>[[:space:]]*=[[:space:]]*([0-9]+);.*/#define XKB_CODE_\1 \2/p' \
     sysroot/usr/share/X11/xkb/keycodes/evdev >"$x/hw/vfb/fossa-keycodes.h"

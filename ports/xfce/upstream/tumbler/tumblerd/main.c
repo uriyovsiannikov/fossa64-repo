@@ -67,7 +67,11 @@ on_dbus_name_lost (GDBusConnection *connection,
 {
   GMainLoop *main_loop;
 
-  g_critical ("Name %s lost on the message dbus, exiting.", name);
+  /* The private session bus closes at logout. Losing a name while the
+   * connection is still live remains an error. */
+  if (connection != NULL && !g_dbus_connection_is_closed (connection))
+    g_critical ("Name %s lost on the message dbus, exiting.", name);
+
   main_loop = (GMainLoop *) user_data;
   g_main_loop_quit (main_loop);
 }

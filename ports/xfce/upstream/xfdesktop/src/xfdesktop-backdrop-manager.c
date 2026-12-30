@@ -900,6 +900,11 @@ create_backdrop(XfdesktopBackdropManager *manager,
     prop_name = g_strconcat(property_prefix, "/last-image", NULL);
     gchar *image_filename = xfconf_channel_get_string(channel, prop_name, NULL);
     g_free(prop_name);
+    /* A saved choice from the previous package may name a retired stock file. */
+    if (image_filename != NULL && g_str_has_prefix(image_filename, "/usr/share/backgrounds/xfce/xfce-")
+        && !g_file_test(image_filename, G_FILE_TEST_IS_REGULAR)) {
+        g_clear_pointer(&image_filename, g_free);
+    }
     GFile *image_file = image_filename != NULL ? g_file_new_for_path(image_filename) : NULL;
     g_free(image_filename);
 

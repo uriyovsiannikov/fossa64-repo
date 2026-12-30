@@ -451,16 +451,13 @@ loader_closed_cb(GdkPixbufLoader *loader, ImageData *image_data) {
 
                 case XFCE_BACKDROP_IMAGE_ZOOMED:
                 case XFCE_BACKDROP_IMAGE_SPANNING_SCREENS: {
-                    gint xo, yo;
-                    if (xscale < yscale) {
-                        xscale = yscale;
-                        xo = (w - (iw * xscale)) * 0.5;
-                        yo = 0;
-                    } else {
-                        yscale = xscale;
-                        xo = 0;
-                        yo = (h - (ih * yscale)) * 0.5;
-                    }
+                    /* Keep the Fossa64 emblem visible when the screen is narrower
+                     * or wider than the default image. Center user-selected photos. */
+                    const gchar *path = g_file_peek_path(image_data->image_file);
+                    gdouble anchor = g_strcmp0(path, DEFAULT_BACKDROP) == 0 ? 1.0 : 0.5;
+                    xscale = yscale = MAX(xscale, yscale);
+                    gint xo = (w - iw * xscale) * anchor;
+                    gint yo = (h - ih * yscale) * anchor;
 
                     gdk_pixbuf_composite(image,
                                          final_image,

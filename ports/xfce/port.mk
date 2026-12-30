@@ -32,16 +32,16 @@ $(XFCE_RUNTIME): $(XFCE_PORT)/loader.sh $(XFCE_PORT)/loader.patch $(XFCE_PORT)/d
 	+sh $(XFCE_PORT)/loader.sh
 
 $(XFCE_SERVER): $$(call xfce_changed,upstream/xorg-server) $(XFCE_DIR)/sysroot.ready $(XFCE_PORT)/xserver.sh \
-		$(XFCE_PORT)/xserver.patch $(XFCE_PORT)/fossa.c $(LIBC_ARCHIVE) $(SHARED_LIBC)
+		$(LIBC_ARCHIVE) $(SHARED_LIBC)
 	bash $(XFCE_PORT)/xserver.sh
 
-$(XFCE_DIR)/core.ready: $$(call xfce_changed,upstream) $(XFCE_DIR)/sysroot.ready $(XFCE_PORT)/core.py $(XFCE_PORT)/tumbler.patch \
-		$(XFCE_PORT)/xfdesktop.patch $(LIBC_ARCHIVE) $(SHARED_LIBC)
+$(XFCE_DIR)/core.ready: $$(call xfce_changed,upstream) $(XFCE_DIR)/sysroot.ready $(XFCE_PORT)/core.py \
+		$(LIBC_ARCHIVE) $(SHARED_LIBC)
 	python3 -B $(XFCE_PORT)/core.py
 	touch "$@"
 
 $(XFCE_DIR)/xfce4-terminal: $(XFCE_DIR)/core.ready $(XFCE_PORT)/terminal.sh \
-		$(XFCE_PORT)/terminal.patch $(LIBC_ARCHIVE) $(SHARED_LIBC)
+		$(LIBC_ARCHIVE) $(SHARED_LIBC)
 	bash $(XFCE_PORT)/terminal.sh
 
 # The launcher runs on the base loader so it can diagnose an incomplete install.

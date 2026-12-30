@@ -7,7 +7,6 @@ cd build/xfce
 term=xfce4-terminal-1.1.3
 rm -rf -- "$term"
 cp -a "$port/../upstream/xfce4-terminal" "$term"
-patch --batch -d "$term" -p1 < "$port/terminal.patch"
 
 # The release tarball includes generated marshals and enum types.
 cat >"$term/config.h" <<'CONFIG'
