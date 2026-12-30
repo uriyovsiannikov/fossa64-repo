@@ -122,13 +122,13 @@ class Frame:
     def desktop(self):
         # Panel, Home folder, pink moon and the Fossa64 mascot at bottom right.
         return (self.count(0, 0, 900, 32, '353535') > 11000 and
-                self.count(25, 50, 80, 65, 'a4caee') > 500 and
+                self.patch_count(41, 58, (233, 212, 176)) > 180 and
                 self.textured(48) and self.textured(754) and
                 self.patch_count(800, 198, (243, 144, 167)) > 340 and
                 self.patch_count(886, 620, (202, 111, 65)) > 165)
 
     def file_icon(self):
-        return self.count(44, 295, 35, 45, 'f6f5f4') > 800
+        return self.patch_count(42, 294, (231, 231, 231)) > 225
 
 
 def frame(name, predicate):

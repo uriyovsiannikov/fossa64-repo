@@ -150,6 +150,10 @@ class Stage:
                           'usr/share/themes/Default/xfwm4', 'usr/share/doc/xfce',
                           'usr/share/icons/elementary-xfce'):
             self.data(directory)
+        # Xfwm looks up the panel by its legacy WM_CLASS.
+        icons = self.tree / 'usr/share/icons/elementary-xfce'
+        for icon in icons.glob('apps/*/org.xfce.panel.png'):
+            self.copy(icon.with_name('xfce4-panel.png').relative_to(self.tree), icon)
         for helper in ('thunar', 'xfce4-terminal'):
             self.copy(f'usr/share/xfce4/helpers/{helper}.desktop')
         for plugin in sorted(root.glob('usr/share/xfce4/panel/plugins/*.desktop')):
