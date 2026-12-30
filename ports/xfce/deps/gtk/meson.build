@@ -997,7 +997,9 @@ endif
 
 subdir('po')
 subdir('po-properties')
-subdir('docs/tools')
+if get_option('gtk_doc')
+  subdir('docs/tools')
+endif
 subdir('docs/reference')
 
 install_data('m4macros/gtk-3.0.m4', install_dir: join_paths(get_option('datadir'), 'aclocal'))
