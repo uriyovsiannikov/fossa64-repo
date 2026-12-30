@@ -6,3 +6,4 @@ $(ARCHIVES)/$(1)-$(2).spkg: $(XFCE_DIR)/core.ready $(BUILD_DIR)/pkg/pkg-build \
 	python3 -B scripts/desktop-app.py $(1) $(2)
 	$(BUILD_DIR)/pkg/pkg-build $(1) $(2) $(BUILD_DIR)/$(1)/stage $$@ '$(3) (requires xfce)'
 endef
+$(eval $(call desktop_app,galculator,2.1.4,Scientific calculator))
