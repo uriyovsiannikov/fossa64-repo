@@ -57,7 +57,7 @@ option(
 option(
   'default-backdrop-filename',
   type: 'string',
-  value: 'backgrounds/xfce/xfce-x.svg',
+  value: 'backgrounds/xfce/fossa64.png',
   description: 'The path to the default background image (relative paths will prepend $(datadir)',
 )
 

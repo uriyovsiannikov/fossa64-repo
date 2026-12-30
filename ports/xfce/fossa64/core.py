@@ -70,9 +70,6 @@ def compile_core(tmp):
             subprocess.run(['patch', '--batch', '-p1', '-i', port / f'{name}.patch'],
                            cwd=src, check=True)
         install = ['make', f'DESTDIR={root}', 'install-strip']
-        if name == 'xfdesktop':
-            shutil.copyfile(port / 'fossa64.png', src / 'backgrounds/fossa64.png')
-            install.append('backgrounds_DATA=fossa64.png')
         obj = tmp / name
         obj.mkdir()
         print('XFCE: building', src.name, flush=True)

@@ -1671,7 +1671,7 @@ Optional Packages:
   --with-default-backdrop-filename=PATH
                           Specify the path to the default desktop backdrop
                           image
-                          (default=${datadir}/backgrounds/xfce/xfce-x.svg)
+                          (default=${datadir}/backgrounds/xfce/fossa64.png)
 
 Some influential environment variables:
   CC          C compiler command
@@ -23643,7 +23643,7 @@ if test ${with_default_backdrop_filename+y}
 then :
   withval=$with_default_backdrop_filename; default_backdrop_filename=$withval
 else $as_nop
-  default_backdrop_filename="${datadir}/backgrounds/xfce/xfce-x.svg"
+  default_backdrop_filename="${datadir}/backgrounds/xfce/fossa64.png"
 fi
 
 DEFAULT_BACKDROP="$default_backdrop_filename"

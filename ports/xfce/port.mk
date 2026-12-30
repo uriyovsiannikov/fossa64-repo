@@ -36,7 +36,7 @@ $(XFCE_SERVER): $$(call xfce_changed,upstream/xorg-server) $(XFCE_DIR)/sysroot.r
 	bash $(XFCE_PORT)/xserver.sh
 
 $(XFCE_DIR)/core.ready: $$(call xfce_changed,upstream) $(XFCE_DIR)/sysroot.ready $(XFCE_PORT)/core.py $(XFCE_PORT)/tumbler.patch \
-		$(XFCE_PORT)/xfdesktop.patch $(XFCE_PORT)/fossa64.png $(LIBC_ARCHIVE) $(SHARED_LIBC)
+		$(XFCE_PORT)/xfdesktop.patch $(LIBC_ARCHIVE) $(SHARED_LIBC)
 	python3 -B $(XFCE_PORT)/core.py
 	touch "$@"
 
