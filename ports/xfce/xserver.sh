@@ -8,8 +8,10 @@ x=xorg-server-21.1.19
 tar xf "$x.tar.xz"
 patch --batch -d "$x" -p1 < "$port/xserver.patch"
 cp "$port/fossa.c" "$x/hw/vfb/"
-mkdir -p include/linux pc
-cp /usr/include/linux/input-event-codes.h include/linux/
+# Match the XKB table installed with this desktop.
+sed -nE 's/^[[:space:]]*<([A-Z0-9]+)>[[:space:]]*=[[:space:]]*([0-9]+);.*/#define XKB_CODE_\1 \2/p' \
+    sysroot/usr/share/X11/xkb/keycodes/evdev >"$x/hw/vfb/fossa-keycodes.h"
+mkdir -p pc
 # Xfont2 is dynamically linked. Its static-only dependencies are not
 # needed for the DDX and would pull in unrelated development packages.
 sed '/^Requires.private:/d' sysroot/usr/lib/pkgconfig/xfont2.pc >pc/xfont2.pc
@@ -29,7 +31,7 @@ needs_exe_wrapper = true
 sys_root = '$d/sysroot'
 pkg_config_libdir = ['$d/pc', '$d/sysroot/usr/lib/pkgconfig', '$d/sysroot/usr/share/pkgconfig']
 [built-in options]
-c_args = ['-I$d/include', '-I$d/sysroot/usr/include', '-I$FOSSA64_SRC/src/include', '-U__linux__', '-Ulinux', '-U__linux']
+c_args = ['-I$d/sysroot/usr/include', '-I$FOSSA64_SRC/src/include', '-U__linux__', '-Ulinux', '-U__linux']
 c_link_args = ['-L$d/sysroot/usr/lib', '-Wl,--allow-shlib-undefined']
 CROSS
 obj=build-$x

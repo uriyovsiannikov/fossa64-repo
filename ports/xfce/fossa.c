@@ -9,7 +9,7 @@
 #include <sys/ioctl.h>
 #include <sys/fossa64.h>
 #include <abi/ioctl.h>
-#include <linux/input-event-codes.h>
+#include "fossa-keycodes.h"
 
 static DamagePtr damage;
 static PixmapPtr pixels;
@@ -33,27 +33,28 @@ static void present(const BoxRec *box)
 
 static CARD32 tick(OsTimerPtr t, CARD32 now, void *data)
 {
+    /* Set 1 and XKB evdev differ by 8 except for the extended keys. */
     static const unsigned char extended[128] = {
-        [0x1c]=KEY_KPENTER, [0x1d]=KEY_RIGHTCTRL, [0x35]=KEY_KPSLASH,
-        [0x37]=KEY_SYSRQ, [0x38]=KEY_RIGHTALT, [0x47]=KEY_HOME,
-        [0x48]=KEY_UP, [0x49]=KEY_PAGEUP, [0x4b]=KEY_LEFT,
-        [0x4d]=KEY_RIGHT, [0x4f]=KEY_END, [0x50]=KEY_DOWN,
-        [0x51]=KEY_PAGEDOWN, [0x52]=KEY_INSERT, [0x53]=KEY_DELETE,
-        [0x5b]=KEY_LEFTMETA, [0x5c]=KEY_RIGHTMETA, [0x5d]=KEY_COMPOSE,
+        [0x1c]=XKB_CODE_KPEN, [0x1d]=XKB_CODE_RCTL, [0x35]=XKB_CODE_KPDV,
+        [0x37]=XKB_CODE_PRSC, [0x38]=XKB_CODE_RALT, [0x47]=XKB_CODE_HOME,
+        [0x48]=XKB_CODE_UP, [0x49]=XKB_CODE_PGUP, [0x4b]=XKB_CODE_LEFT,
+        [0x4d]=XKB_CODE_RGHT, [0x4f]=XKB_CODE_END, [0x50]=XKB_CODE_DOWN,
+        [0x51]=XKB_CODE_PGDN, [0x52]=XKB_CODE_INS, [0x53]=XKB_CODE_DELE,
+        [0x5b]=XKB_CODE_LWIN, [0x5c]=XKB_CODE_RWIN, [0x5d]=XKB_CODE_COMP,
     };
     static const int button_map[] = {1, 3, 2};
     struct os_keyboard_event k;
     struct os_mouse_event m;
     for (int i = 0; i < 64 && os_keyboard_poll(&k) == 1; i++) {
-        if (k.scancode >= 128)
+        if (!k.scancode || k.scancode >= 128)
             continue;
-        int code = k.extended ? extended[k.scancode] : k.scancode;
-        if (code == KEY_F12 && k.pressed) {
+        int code = k.extended ? extended[k.scancode] : k.scancode + 8;
+        if (code == XKB_CODE_FK12 && k.pressed) {
             GiveUp(SIGTERM);
             return 0;
         }
         if (code)
-            QueueKeyboardEvents(keyboard, k.pressed ? KeyPress : KeyRelease, code + 8);
+            QueueKeyboardEvents(keyboard, k.pressed ? KeyPress : KeyRelease, code);
     }
     for (int i = 0; i < 64 && os_mouse_poll(&m) == 1; i++) {
         if (m.dx || m.dy) {
