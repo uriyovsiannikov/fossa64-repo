@@ -9,3 +9,4 @@ endef
 $(eval $(call desktop_app,galculator,2.1.4,Scientific calculator))
 $(eval $(call desktop_app,xarchiver,0.5.4.26,Archive manager with 7-Zip))
 $(eval $(call desktop_app,ristretto,0.13.4,Image viewer))
+$(eval $(call desktop_app,mousepad,0.6.3,Text editor with syntax highlighting))
