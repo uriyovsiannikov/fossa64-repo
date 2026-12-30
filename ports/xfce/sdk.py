@@ -111,12 +111,19 @@ class Package:
             args.extend(['--exclude=*/gcc/testsuite', '--exclude=*/libgo', '--exclude=*/libjava'])
         self.run(args)
 
-    def autotools(self, options='', **extra):
+    def replace(self, name, old, new):
+        path = self.src / name
+        text = path.read_text()
+        if text.count(old) != 1:
+            raise ValueError(f'unexpected source in {path}')
+        path.write_text(text.replace(old, new))
+
+    def autotools(self, options='', make_args=(), **extra):
         self.env.update(extra)
         self.run(['./configure', '--prefix=/usr', '--libdir=/usr/lib', '--sysconfdir=/usr/etc',
                   '--libexecdir=/usr/lib', f'--build={machine}', f'--host={host}',
                   f'--with-sysroot={self.sdk.root}', '--disable-static', *options.split()])
-        self.make()
+        self.make(*make_args)
 
     def make(self, *args, cwd=None, target='install'):
         self.run(['make', '-j' + jobs, *args], cwd)

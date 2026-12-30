@@ -59,3 +59,17 @@ glib 8a9ea10943c36fc117e253f80c91e477b673525ae45762942858aef57631bb90 https://do
 dbus b22886548ec21a2a8347b47f32f0b97ec911c4cac86c421dc1e9ac52ed4d354a https://dbus.freedesktop.org/releases/dbus/dbus-1.16.6.tar.xz
 at-spi2-core 0d5bbf324c1d9d89cef4e80879b149c12aa2f4ab9614348b9e6c172261f0fcdd https://download.gnome.org/sources/at-spi2-core/2.56/at-spi2-core-2.56.5.tar.xz
 yaml c642ae9b75fee120b2d96c712538bd2cf283228d2337df2cf2988e3c02678ef4 https://pyyaml.org/download/libyaml/yaml-0.2.5.tar.gz
+harfbuzz 093714c8548a285094685f0bdc999e202d666b59eeb3df2ff921ab68b8336a49 https://github.com/harfbuzz/harfbuzz/releases/download/11.2.1/harfbuzz-11.2.1.tar.xz
+cairo 445ed8208a6e4823de1226a74ca319d3600e83f6369f99b14265006599c32ccb https://cairographics.org/releases/cairo-1.18.4.tar.xz
+pango 2606252bc25cd8d24e1b7f7e92c3a272b37acd6734347b73b47a482834ba2491 https://download.gnome.org/sources/pango/1.56/pango-1.56.3.tar.xz
+hwdata 1166f733c57afa82cfdad56e62ef044835fbc8c99ef65f033e6a5802716b5c66 https://github.com/vcrhonek/hwdata/archive/refs/tags/v0.395.tar.gz
+libdisplay-info 5a2f002a16f42dd3540c8846f80a90b8f4bdcd067a94b9d2087bc2feae974176 https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.2.0/downloads/libdisplay-info-0.2.0.tar.xz
+libepoxy a7ced37f4102b745ac86d6a70a9da399cc139ff168ba6b8002b4d8d43c900c15 https://github.com/anholt/libepoxy/archive/refs/tags/1.5.10.tar.gz
+shared-mime-info 531291d0387eb94e16e775d7e73788d06d2b2fdd8cd2ac6b6b15287593b6a2de https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.4/shared-mime-info-2.4.tar.gz
+gdk-pixbuf b9505b3445b9a7e48ced34760c3bcb73e966df3ac94c95a148cb669ab748e3c7 https://download.gnome.org/sources/gdk-pixbuf/2.42/gdk-pixbuf-2.42.12.tar.xz
+libcroco 767ec234ae7aa684695b3a735548224888132e063f92db585759b422570621d4 https://download.gnome.org/sources/libcroco/0.6/libcroco-0.6.13.tar.xz
+librsvg f7628905f1cada84e87e2b14883ed57d8094dca3281d5bcb24ece4279e9a92ba https://download.gnome.org/sources/librsvg/2.40/librsvg-2.40.21.tar.xz
+gtk 80931fa472a77b9a164f6740e3c0b444fac6770054632d35a7ff9d679e5e7b9f https://download.gnome.org/sources/gtk/3.24/gtk-3.24.52.tar.xz
+libnotify c5540aaefb60e1d63b1c587c05f2284ebe72ece7d0c0e5e4a778cfd5844b6b58 https://download.gnome.org/sources/libnotify/0.8/libnotify-0.8.6.tar.xz
+libwnck 55a7444ec1fbb95c086d40967388f231b5c0bbc8cffaa086bf9290ae449e51d5 https://download.gnome.org/sources/libwnck/43/libwnck-43.2.tar.xz
+gsettings-desktop-schemas e68f155813bf18f865a8b2c8e9d473588b6ccadcafbb666ab788857c6c2d1bd3 https://download.gnome.org/sources/gsettings-desktop-schemas/48/gsettings-desktop-schemas-48.0.tar.xz

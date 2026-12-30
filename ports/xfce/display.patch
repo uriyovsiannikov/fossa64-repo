@@ -1,0 +1,15 @@
+--- a/meson.build
++++ b/meson.build
+@@ -17,11 +17,5 @@
+ assert(version_major == '0')
+ 
+-dep_hwdata = dependency('hwdata', required: false, native: true)
+-if dep_hwdata.found()
+-	hwdata_dir = dep_hwdata.get_variable(pkgconfig: 'pkgdatadir')
+-	pnp_ids = files(hwdata_dir / 'pnp.ids')
+-else
+-	pnp_ids = files('/usr/share/hwdata/pnp.ids')
+-endif
++pnp_ids = files('pnp.ids')
+ 
+ gen_search_table = find_program('tool/gen-search-table.py')

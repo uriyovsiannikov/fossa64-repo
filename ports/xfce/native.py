@@ -7,6 +7,7 @@ import cxx
 from sdk import SDK, build, jobs, port
 
 autotools = {
+    'libcroco': '--disable-gtk-doc',
     'yaml': '',
     'libffi': '--disable-docs --disable-exec-static-tramp',
     'expat': '--without-docbook --without-xmlwf --without-tests --without-examples',
@@ -45,6 +46,23 @@ meson = {
              '-Dsystemd=disabled -Dmodular_tests=disabled'),
     'at-spi2-core': ('-Duse_systemd=false -Dgtk2_atk_adaptor=false -Dintrospection=disabled '
                      '-Ddbus_daemon=/usr/bin/dbus-daemon -Dx11=enabled'),
+    'harfbuzz': ('-Dauto_features=disabled -Dglib=enabled -Dfreetype=enabled '
+                 '-Dtests=disabled -Dutilities=disabled'),
+    'cairo': ('-Dauto_features=disabled -Dpng=enabled -Dzlib=enabled -Dglib=enabled '
+              '-Dfontconfig=enabled -Dfreetype=enabled -Dxlib=enabled -Dxcb=enabled'),
+    'pango': ('-Dauto_features=disabled -Dbuild-testsuite=false -Dbuild-examples=false '
+              '-Dfontconfig=enabled -Dfreetype=enabled -Dxft=enabled -Dcairo=enabled'),
+    'libdisplay-info': '',
+    'libepoxy': '-Degl=no -Dglx=yes -Dtests=false',
+    'shared-mime-info': '-Dbuild-tests=false -Dbuild-tools=false -Dbuild-translations=false',
+    'gdk-pixbuf': ('-Dauto_features=disabled -Dtiff=enabled -Dothers=enabled '
+                   '-Dman=false -Dtests=false -Dinstalled_tests=false'),
+    'gtk': ('-Dwayland_backend=false -Dwin32_backend=false -Dquartz_backend=false '
+            '-Dprint_backends=file -Dcolord=no -Dintrospection=false -Ddemos=false '
+            '-Dexamples=false -Dtests=false'),
+    'libnotify': '-Dtests=false -Dintrospection=disabled -Dman=false -Dgtk_doc=false -Ddocbook_docs=disabled',
+    'libwnck': '-Dinstall_tools=false -Dintrospection=disabled -Dstartup_notification=enabled',
+    'gsettings-desktop-schemas': '-Dintrospection=false',
     'fribidi': '-Ddocs=false -Dtests=false',
     'pixman': '-Dtests=disabled -Ddemos=disabled -Dgtk=disabled',
 }
@@ -54,6 +72,14 @@ def configure(pkg):
     name = pkg.src.name
     if name == 'glib':
         pkg.run(['patch', '--batch', '-p1', '-i', port / 'glib.patch'])
+    elif name == 'libdisplay-info':
+        # The display vendor table must not depend on the host's /usr/share.
+        shutil.copyfile(pkg.sdk.tmp / 'pnp.ids', pkg.src / 'pnp.ids')
+        pkg.run(['patch', '--batch', '-p1', '-i', port / 'display.patch'])
+    elif name == 'gtk':
+        # pkgconf prefixes --variable=prefix with the build sysroot.
+        pkg.replace('gtk/meson.build', "dependency('x11').get_variable(pkgconfig: 'prefix')",
+                    "get_option('prefix')")
     if name in autotools:
         pkg.autotools(autotools[name])
     elif name in meson:
@@ -75,6 +101,14 @@ def configure(pkg):
         cxx.libunwind(pkg)
     elif name == 'gcc':
         cxx.libstdcxx(pkg)
+    elif name == 'hwdata':
+        shutil.copyfile(pkg.src / 'pnp.ids', pkg.sdk.tmp / 'pnp.ids')
+    elif name == 'librsvg':
+        # Use the C release and libxml2's const-correct SAX callback.
+        pkg.replace('rsvg-css.c', 'rsvg_xml_noerror (void *data, xmlErrorPtr error)',
+                    'rsvg_xml_noerror (void *data, const xmlError *error)')
+        pkg.autotools('--enable-pixbuf-loader --disable-introspection --disable-vala --disable-gtk-doc',
+                      make_args=['gdk_pixbuf_moduledir=/usr/lib/gdk-pixbuf-2.0/2.10.0/loaders'])
     elif name == 'gperf':
         # The fontconfig generator runs on the build host.
         pkg.env = dict(pkg.sdk.native, CFLAGS='-O2 -std=gnu17', CXXFLAGS='-O2 -std=gnu++17')
