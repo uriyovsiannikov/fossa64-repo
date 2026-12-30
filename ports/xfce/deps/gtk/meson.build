@@ -352,7 +352,9 @@ confinc = include_directories('.')
 gdkinc = include_directories('gdk')
 gtkinc = include_directories('gtk')
 libgailutilinc = include_directories('libgail-util')
-testinc = include_directories('tests')
+if get_option('tests')
+  testinc = include_directories('tests')
+endif
 
 # Dependencies
 glib_dep       = dependency('glib-2.0', version: glib_req,
