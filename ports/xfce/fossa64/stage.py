@@ -120,6 +120,8 @@ class Stage:
         session.write(self.tree / channels / 'xfce4-session.xml')
         settings = ET.parse(root / channels / 'xsettings.xml')
         settings.find(".//property[@name='IconThemeName']").set('value', 'elementary-xfce')
+        settings.find(".//property[@name='CursorThemeName']").set('value', 'DMZ-White')
+        settings.find(".//property[@name='CursorThemeSize']").set('value', '24')
         settings.write(self.tree / channels / 'xsettings.xml')
         shortcuts = ET.parse(root / channels / 'xfce4-keyboard-shortcuts.xml')
         commands = shortcuts.find("./property[@name='commands']/property[@name='default']")
