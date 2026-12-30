@@ -78,4 +78,7 @@ vte 0fb445d9a4baa30d75d8640cc7224c11e015226fb472c4a9aff4e2250a2b9b0e https://dow
 hicolor-icon-theme db0e50a80aa3bf64bb45cbca5cf9f75efd9348cf2ac690b907435238c3cf81d7 https://icon-theme.freedesktop.org/releases/hicolor-icon-theme-0.18.tar.xz
 adwaita-icon-theme cbfe9b86ebcd14b03ba838c49829f7e86a7b132873803b90ac10be7d318a6e12 https://download.gnome.org/sources/adwaita-icon-theme/48/adwaita-icon-theme-48.1.tar.xz
 adwaita-xfce ded859d3c3f7ed91283c4fccc78a7446832852a47f385905d1879ab164cc5b30 https://github.com/shimmerproject/adwaita-xfce-icon-theme/archive/refs/tags/0.0.4.tar.gz
-dejavu-fonts-ttf fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7 https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2
+fontforge 69046500185a5581b58139dfad30c0b3d8128f00ebbfddc31f2fcf877e329e52 https://github.com/fontforge/fontforge/releases/download/20251009/fontforge-20251009.tar.xz
+Font-TTF 4b697d444259759ea02d2c442c9bffe5ffe14c9214084a01f743693a944cc293 https://cpan.metacpan.org/authors/id/B/BH/BHALLISSY/Font-TTF-1.06.tar.gz
+IO-String 2a3f4ad8442d9070780e58ef43722d19d1ee21a803bf7c8206877a10482de5a0 https://cpan.metacpan.org/authors/id/G/GA/GAAS/IO-String-1.08.tar.gz
+dejavu-fonts 4b21c5203f792343d5e90ab1cb0cf07e99887218abe3d83cd9a98cea9085e799 https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-2.37.tar.bz2

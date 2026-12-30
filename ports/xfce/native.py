@@ -117,8 +117,32 @@ def configure(pkg):
         shutil.copyfile(pkg.src / 'index.theme', directory / 'index.theme')
     elif name == 'adwaita-xfce':
         shutil.copytree(pkg.src / name, pkg.sdk.usr / 'share/icons' / name, symlinks=True)
-    elif name == 'dejavu-fonts-ttf':
-        shutil.copytree(pkg.src / 'ttf', pkg.sdk.usr / 'share/fonts/dejavu')
+    elif name == 'fontforge':
+        # Build a headless font generator on the host. Only its output ships.
+        disabled = ('GUI PYTHON_SCRIPTING PYTHON_EXTENSION LIBSPIRO LIBGIF LIBJPEG '
+                    'LIBPNG LIBREADLINE LIBTIFF WOFF2 HARFBUZZ DOCS')
+        pkg.run(['cmake', '-S', '.', '-B', 'obj', '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release',
+                 '-DCMAKE_C_STANDARD=17', '-DBUILD_SHARED_LIBS=OFF',
+                 *(f'-DENABLE_{feature}=OFF' for feature in disabled.split())], env=pkg.sdk.native)
+        pkg.run(['ninja', '-C', 'obj', '-j' + jobs, 'bin/fontforge'], env=pkg.sdk.native)
+        shutil.copy(pkg.src / 'obj/bin/fontforge', pkg.sdk.tools / 'fontforge')
+    elif name == 'Font-TTF':
+        shutil.copytree(pkg.src / 'lib', pkg.sdk.tmp / 'perl')
+    elif name == 'IO-String':
+        directory = pkg.sdk.tmp / 'perl/IO'
+        directory.mkdir()
+        shutil.copyfile(pkg.src / 'String.pm', directory / 'String.pm')
+    elif name == 'dejavu-fonts':
+        fonts = ['DejaVu' + face + '.ttf' for face in
+                 ('Sans', 'Sans-Bold', 'SansMono', 'SansMono-Bold', 'Serif')]
+        # Keep FontForge preferences and the Perl postprocessor private.
+        env = dict(pkg.sdk.native, HOME=str(pkg.src), XDG_CONFIG_HOME=str(pkg.src / '.config'),
+                   PERL5LIB=str(pkg.sdk.tmp / 'perl'), SOURCE_DATE_EPOCH='1469836800')
+        pkg.run(['make', '-j' + jobs, *('build/' + f for f in fonts)], env=env)
+        directory = pkg.sdk.usr / 'share/fonts/dejavu'
+        directory.mkdir(parents=True)
+        for font in fonts:
+            shutil.copyfile(pkg.src / 'build' / font, directory / font)
     elif name == 'fast_float':
         shutil.copytree(pkg.src / 'include/fast_float', pkg.sdk.usr / 'include/fast_float')
     elif name == 'hwdata':
