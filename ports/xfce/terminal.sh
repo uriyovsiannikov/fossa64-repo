@@ -47,5 +47,5 @@ u=$PWD/core/usr
     -I"$u/lib/glib-2.0/include" -L"$u/lib" -Wl,--allow-shlib-undefined \
     "$term"/terminal/*.c -o xfce4-terminal -lxfce4kbd-private-3 -lxfce4ui-2 -lxfce4util \
     -lxfconf-0 -lpcre2-8 -lvte-2.91 -lgtk-3 -lgdk-3 -lgdk_pixbuf-2.0 -latk-1.0 \
-    -lpango-1.0 -lcairo -lX11 -lgio-2.0 -lgobject-2.0 -lglib-2.0
+    -lpango-1.0 -lcairo -lX11 -lgio-2.0 -lgobject-2.0 -lglib-2.0 -Wl,--no-as-needed -lunwind
 strip xfce4-terminal

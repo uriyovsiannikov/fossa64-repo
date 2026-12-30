@@ -28,27 +28,13 @@ components = {
 }
 
 
-def environment(tmp, root):
+def environment(root):
     lib = root / 'usr/lib'
-    # We link only shared libraries. pkgconf also expands Requires.private
-    # for cflags, which would pull unrelated Wayland and static SDKs in.
-    pc = tmp / 'pc'
-    pc.mkdir()
-    for file in (lib / 'pkgconfig').glob('*.pc'):
-        (pc / file.name).write_text(''.join(line for line in file.read_text().splitlines(True)
-                                           if not line.startswith('Requires.private:')))
-    (lib / 'libintl.so').symlink_to('libintl.so.8')
-    # The binary GDK supports several backends. Exo checks these macros
-    # directly, so expose only the backend selected for the desktop.
-    gdk = root / 'usr/include/gtk-3.0/gdk/gdkconfig.h'
-    gdk.write_text(''.join(line for line in gdk.read_text().splitlines(True)
-                          if not line.startswith(('#define GDK_WINDOWING_WAYLAND',
-                                                  '#define GDK_WINDOWING_BROADWAY'))))
     env = dict(os.environ, LC_ALL='C', CC=str(musl / 'bin/musl-gcc'),
                CPPFLAGS=f'-I{root}/usr/include -U__linux__ -Ulinux -U__linux',
                CFLAGS='-O2', LDFLAGS=f'-L{musl}/lib -L{lib} -Wl,--sysroot={root},--allow-shlib-undefined',
                PKG_CONFIG_PATH='', PKG_CONFIG_SYSROOT_DIR=str(root),
-               PKG_CONFIG_LIBDIR=f'{pc}:{lib}/pkgconfig:{root}/usr/share/pkgconfig',
+               PKG_CONFIG_LIBDIR=f'{lib}/pkgconfig:{root}/usr/share/pkgconfig',
                ICEAUTH='/usr/bin/iceauth')
     for tool in ('gdbus-codegen', 'glib-compile-resources', 'glib-genmarshal', 'glib-mkenums'):
         binary = shutil.which(tool)
@@ -64,7 +50,7 @@ def environment(tmp, root):
 def compile_core(tmp):
     root = tmp / 'root'
     shutil.copytree(build / 'sysroot', root, symlinks=True)
-    env = environment(tmp, root)
+    env = environment(root)
     archives = {}
     for line in (port / 'sources').read_text().splitlines():
         if '/src/xfce/' in line:

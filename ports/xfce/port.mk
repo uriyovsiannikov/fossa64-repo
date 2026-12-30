@@ -14,8 +14,11 @@ xorg: $(XFCE_SERVER) $(XFCE_RUNTIME)
 $(XFCE_DIR):
 	mkdir -p "$@"
 
-$(XFCE_DIR)/sysroot.ready: $(XFCE_PORT)/sources $(XFCE_PORT)/fetch.py | $(XFCE_DIR)
+XFCE_DEPS := sources dependencies fetch.py sdk.py native.py cxx.py glib.patch display.patch
+$(XFCE_DIR)/sysroot.ready: $(addprefix $(XFCE_PORT)/,$(XFCE_DEPS)) \
+		$(LIBC_ARCHIVE) $(SHARED_LIBC) | $(XFCE_DIR)
 	python3 $(XFCE_PORT)/fetch.py
+	python3 -B $(XFCE_PORT)/native.py
 	touch "$@"
 
 $(XFCE_RUNTIME): $(XFCE_PORT)/loader.sh $(XFCE_PORT)/loader.patch $(XFCE_PORT)/desktop.patch \

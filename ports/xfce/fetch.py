@@ -1,55 +1,48 @@
-"""Populate a private build sysroot. Never install APKs or run their scripts."""
+"""Fetch the pinned upstream archives for the desktop and its dependencies."""
 import concurrent.futures
 import hashlib
 from pathlib import Path
-import shutil
 import subprocess
-import tarfile
 import tempfile
 
 port = Path(__file__).resolve().parent
 build = port.parents[1] / 'build/xfce'
 
 
+def verify(path, digest):
+    with path.open('rb') as stream:
+        if hashlib.file_digest(stream, 'sha256').hexdigest() != digest:
+            raise ValueError(f'checksum mismatch for {path.name}')
+
+
 def fetch(entry):
-    digest, url = entry.split()
-    directory = build / 'packages/x86_64' if url.endswith('.apk') else build
-    directory.mkdir(parents=True, exist_ok=True)
-    target = directory / url.rsplit('/', 1)[1]
-    if not target.exists():
-        with tempfile.TemporaryDirectory(dir=directory) as tmp:
-            download = Path(tmp) / 'download'
-            subprocess.run(['curl', '-fsSL', '--retry', '3', '--retry-all-errors',
-                            '--proto', '=https', url, '-o', download], check=True)
-            if hashlib.sha256(download.read_bytes()).hexdigest() != digest:
-                raise ValueError(f'checksum mismatch for {url}')
-            download.replace(target)
-    elif hashlib.sha256(target.read_bytes()).hexdigest() != digest:
-        raise ValueError(f'corrupt cache entry {target}')
-    return target
+    digest, url = entry
+    name = url.rsplit('/', 1)[1]
+    if not name.endswith(('.tar.gz', '.tar.xz', '.tar.bz2')):
+        raise ValueError(f'unexpected archive type for {url}')
+    target = build / name
+    if target.exists():
+        verify(target, digest)
+        return
+    with tempfile.TemporaryDirectory(dir=build) as temp:
+        download = Path(temp) / name
+        subprocess.run(['curl', '-fsSL', '--retry', '3', '--retry-all-errors',
+                        '--proto', '=https', '--proto-redir', '=https', url, '-o', download], check=True)
+        verify(download, digest)
+        download.replace(target)
 
 
 def main():
-    entries = (port / 'sources').read_text().splitlines()
+    entries = [line.split() for line in (port / 'sources').read_text().splitlines()]
+    for line in (port / 'dependencies').read_text().splitlines():
+        _, digest, url = line.split()
+        entries.append((digest, url))
+    names = {url.rsplit('/', 1)[1] for _, url in entries}
+    if len(names) != len(entries):
+        raise ValueError('duplicate Xfce archive filename')
+    build.mkdir(parents=True, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
-        archives = list(pool.map(fetch, entries))
-    with tempfile.TemporaryDirectory(dir=build) as tmp:
-        root = Path(tmp) / 'sysroot'
-        for archive in archives:
-            if archive.suffix != '.apk':
-                continue
-            # APK v2 concatenates signature, metadata and data tar streams.
-            with tarfile.open(archive, ignore_zeros=True) as tar:
-                for item in tar:
-                    if not item.name.startswith(('etc/', 'lib/', 'usr/')):
-                        continue
-                    if item.issym() and item.linkname.startswith('/'):
-                        continue
-                    tar.extract(item, root, filter='data')
-        target = build / 'sysroot'
-        if target.exists():
-            shutil.rmtree(target)
-        root.rename(target)
+        list(pool.map(fetch, entries))
 
 
 if __name__ == '__main__':
